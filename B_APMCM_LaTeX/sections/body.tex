@@ -645,7 +645,7 @@ where $\hat{q}_{0.90}$ is the empirical 90\% quantile of the normalized inner-lo
 
 \subsubsection{Ablation and Model Combination}\label{sec:7.3.1}
 
-Table~\ref{tab:8} compares the model variants under LOHO by the mean $R^2$ of Eq.~(\ref{eq:r2}) and the RMSE; higher $R^2$ and lower RMSE are better.
+Table~\ref{tab:8} compares the model variants under LOHO by the mean $R^2$ of Eq.~(\ref{eq:r2}) and the RMSE; higher $R^2$ and lower RMSE are better. Three conclusions emerge from the ablation.
 
 \begin{table}[!htbp]
 \centering\small
@@ -672,7 +672,6 @@ Lagged analyzer reading, continuous (0\%) & 0.916 & 4.87 & 0.538 & 2.86 \\
 \end{tabularx}
 \end{table}
 
-Three conclusions emerge from the ablation:
 \begin{itemize}
 \item \textbf{Delay alignment is essential.} Without it, spectra plus process features predict the delay-aligned CO$_2$ at a mean $R^2$ of only 0.33; aligning the targets raises it to 0.66.
 \item \textbf{Combining heats beats grouping them.} Pooling and soft gating reach comparable accuracy (CO: 0.881 versus 0.873), whereas hard grouping degrades it, because each group keeps only three to five training heats.
@@ -825,3 +824,10 @@ This paper develops a delay-aware framework that fuses real-time flame spectra w
 \textbf{Task 2.} The reconstructed process signals reveal four blowing stages with breakpoints at 23\%, 43\% and 90\% of total oxygen. The Plug-Flow Delay model calibrates a duct volume of 127.1~m$^3$, so the delay drops from 47.4~s at 3~m$^3$/s to 30.4~s at 5~m$^3$/s. Two independent checks confirm that the delay decreases with flow.
 
 \textbf{Task 3.} The Dual-Modal Soft Sensor combines heat-level models through causal similarity weighting. Without probe readings, it predicts delay-aligned CO and CO$_2$ at mean $R^2$ values of 0.873 and 0.658 across all ten heats; one probe reading every 120~s raises them to 0.908 and 0.695. Flame spectra can thus replace most probe readings while delivering off-gas information roughly 30~s earlier. For plant use, a probe interval of 60--120~s keeps the CO $R^2$ between 0.908 and 0.920 while saving more than 99\% of the readings.
+
+\textbf{Recommendations for plant operation.} The results translate into three concrete steps:
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Sample the probe every 60--120~s.} This keeps the CO $R^2$ between 0.908 and 0.920 while saving more than 99\% of the readings, and the Smith correction removes the slow bias that a flame-only model accumulates.
+\item \textbf{Read the delay from Eq.~(\ref{eq:6}) instead of a fixed lag.} The delay is about 59~s at ignition and about 30~s in the main blow; the duct volume should be recalibrated whenever the hood or duct is modified.
+\item \textbf{Treat a widening prediction interval as a warning.} Low coverage marks heats outside the training experience, such as Heats~1 and~3, where a probe reading should be taken at once.
+\end{enumerate}
