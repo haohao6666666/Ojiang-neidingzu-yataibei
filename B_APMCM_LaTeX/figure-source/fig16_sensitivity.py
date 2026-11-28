@@ -57,7 +57,7 @@ c.set_xticks([-10, 0, 10])
 c.legend(loc="lower center", fontsize=6.0, handlelength=1.7, labelspacing=0.2, ncol=2, columnspacing=0.6)
 ms.panel_label(c, "(c)", loc="below")
 fig.set_layout_engine("none")
-for ax, x0, w in ((a, 0.075, 0.235), (b, 0.405, 0.215), (c, 0.765, 0.228)):
+for ax, x0, w in ((a, 0.075, 0.235), (b, 0.405, 0.215), (c, 0.778, 0.215)):
     ax.set_position([x0, 0.215, w, 0.765])
 b2.set_position(b.get_position())
 save(fig, "fig16_sensitivity")
