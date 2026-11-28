@@ -4,7 +4,10 @@ import os
 import numpy as np
 import pandas as pd
 
-from style import C, G6B, G6C, GOLD, GREY, MODEL, REPO, load, ms, save
+from style import GREY, REPO, W_AMBER, W_COOL, W_DARK, W_ORANGE, W_PEACH, W_RED, load, ms, save, use_warm
+
+use_warm()
+G6B, G6C, MODEL, GOLD = W_AMBER, W_RED, W_DARK, W_ORANGE
 
 d = load("fig12_pfd.npz")
 ev = pd.read_csv(os.path.join(os.path.dirname(__file__), "data", "fig12_events.csv"))
@@ -15,7 +18,7 @@ fig, (a, b, c) = ms.subplots(1, 3, frac=1.0, aspect=0.36, gridspec_kw={"width_ra
 
 # (a) delay versus lance flow
 q = np.linspace(2.0, 7.2, 300)
-a.fill_between(q, tmix + lo / q, tmix + hi / q, color="#C9C6E3", lw=0)
+a.fill_between(q, tmix + lo / q, tmix + hi / q, color=W_PEACH, lw=0)
 a.plot(q, vp / q, color=GREY, lw=0.9, ls="--", label=r"$\dfrac{\Delta V_{\mathrm{pipe}}}{Q}$ only")
 a.plot(q, tmix + vp / q, color=MODEL, lw=1.8, label=fr"PFD $\tau = {tmix:.0f} + \dfrac{{{vp:.1f}}}{{Q}}$")
 ig = ev[ev.Event == "Ignition"]
@@ -35,10 +38,10 @@ ms.panel_label(a, "(a)", loc="below")
 for k in range(1, 11):
     col = G6B if k <= 4 else G6C
     b.plot(d[f"o2_{k}"], d[f"co2_{k}"] + 0.5 * d[f"co_{k}"], color=col, lw=0.8, alpha=0.85)
-b.axvspan(0, vp, color=GOLD, alpha=0.18, lw=0)
-b.axvline(vp, color=GOLD, lw=1.0)
-b.annotate(fr"$\Delta V_{{\mathrm{{pipe}}}}$ = {vp:.1f} m³", xy=(vp, 6), xytext=(520, 6), fontsize=7.5, color="#9A6A2E",
-           va="center", arrowprops=dict(arrowstyle="-|>", color="#9A6A2E", lw=0.6, mutation_scale=6))
+b.axvspan(0, vp, color=W_COOL, alpha=0.12, lw=0)
+b.axvline(vp, color=W_COOL, lw=1.0)
+b.annotate(fr"$\Delta V_{{\mathrm{{pipe}}}}$ = {vp:.1f} m³", xy=(vp, 6), xytext=(520, 6), fontsize=7.5, color=W_COOL,
+           va="center", arrowprops=dict(arrowstyle="-|>", color=W_COOL, lw=0.6, mutation_scale=6))
 b.plot([], [], color=G6B, label="6B heats (1–4)")
 b.plot([], [], color=G6C, label="6C heats (5–10)")
 b.legend(loc="upper left", fontsize=6.5, handlelength=1.3, bbox_to_anchor=(0.0, 1.0))
@@ -49,7 +52,7 @@ ms.panel_label(b, "(b)", loc="below")
 # (c) leave-one-heat-out recalibration of the duct volume
 dv = fold["Train_dV_pipe_m3"].to_numpy()
 y = np.arange(10)[::-1]
-c.axvspan(lo, hi, color="#D6D3EA", lw=0)
+c.axvspan(lo, hi, color=W_PEACH, lw=0)
 c.axvline(vp, color=MODEL, lw=1.0)
 cols = [G6B if i < 4 else G6C for i in range(10)]
 c.hlines(y, vp, dv, color=cols, lw=1.0)

@@ -76,6 +76,28 @@ FLAME = LinearSegmentedColormap.from_list(
 DIV = LinearSegmentedColormap.from_list("div_euler", ["#3E4F86", "#9FA6D0", "#F5F5F8", "#EDB49C", "#B4605A"])
 TEXTW = ms.textwidth("apmcm")
 
+# --- Warm palette for four selected figures (5, 9, 12, 16), spread through the paper so that the
+# cool Euler figures alternate with warm ones. Colours follow the warm accents of O-award papers:
+# peach #F0C9AB / tan #C99578 (2519935), salmon #BE8C81 (2611034), orange #F0971B and sand #DBCEA4
+# (2608346), burnt orange #BE601C (2500759). Lightness is monotone, so the figures still read in grey.
+W_DARK = "#7A2E22"     # deep brick: main series / model
+W_RED = "#B9503B"      # terracotta: second series, 6C heats
+W_ORANGE = "#E0843F"   # orange: highlighted quantity
+W_AMBER = "#EBAE5A"    # amber: 6B heats, markers
+W_SAND = "#E6CB98"     # sand: light bars, bands
+W_PEACH = "#F5DCC3"    # peach: confidence bands, shaded spans
+W_PANEL = "#F6EFE7"    # warm cream panel
+W_LABEL = "#5E2A1E"    # dark brown axis labels
+W_COOL = "#4F6096"     # single cool contrast (Euler indigo) for a reference line
+FLAME_WARM = LinearSegmentedColormap.from_list(
+    "flame_warm", ["#2A1316", "#6B1E22", "#AE3B2C", "#DC7436", "#F2B35E", "#FBE7C4"])
+
+
+def use_warm():
+    """Switch the Euler look to the warm variant (panel, labels, legend box); layout is unchanged."""
+    mpl.rcParams.update({"axes.facecolor": W_PANEL, "axes.edgecolor": W_PANEL, "axes.labelcolor": W_LABEL,
+                         "legend.facecolor": "#F0E3D5"})
+
 
 def load(name: str):
     return np.load(os.path.join(DATA, name), allow_pickle=True)

@@ -3,7 +3,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize
 
-from style import FLAME, G6B, G6C, load, ms, save
+from style import FLAME_WARM as FLAME, W_LABEL, load, ms, save, use_warm
+
+use_warm()
 
 d = load("fig09_surfaces.npz")
 wl = d["wl"]
@@ -46,9 +48,9 @@ for i in range(10):
     ax.set_zticklabels([])
     ax.tick_params(labelsize=5.5, pad=-2.5, length=0)
     grp = ID[i][:2]
-    ax.text2D(0.5, 0.90, f"Heat {k}", transform=ax.transAxes, ha="center", fontsize=7.5, color="#1F2A78")
+    ax.text2D(0.5, 0.90, f"Heat {k}", transform=ax.transAxes, ha="center", fontsize=7.5, color=W_LABEL)
 
-fig.text(0.45, 0.012, "Axes: time (min) × wavelength (nm) × log$_{10}$ intensity", ha="center", va="bottom", fontsize=7.5, color="#1F2A78")
+fig.text(0.45, 0.012, "Axes: time (min) × wavelength (nm) × log$_{10}$ intensity", ha="center", va="bottom", fontsize=7.5, color=W_LABEL)
 cax = fig.add_axes([0.925, 0.22, 0.013, 0.56])
 cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=FLAME), cax=cax, ticks=[2.5, 3.0, 3.5, 4.0, 4.5])
 cb.outline.set_visible(False)

@@ -113,8 +113,8 @@
 \RequirePackage{booktabs,array,tabularx,multirow}
 \RequirePackage{colortbl}
 \setlength{\heavyrulewidth}{1.0pt}\setlength{\lightrulewidth}{0.5pt}\setlength{\cmidrulewidth}{0.4pt}
-\newcommand{\tabhead}{\rowcolor{mcmLight}}            % pale header row in palette colour
-\newcommand{\hlrow}{\rowcolor{mcmLightAccent}}         % highlight the key row (our model / chosen plan)
+\newcommand{\tabhead}{}                               % plain header row (no shading: black-and-white body)
+\newcommand{\hlrow}{}                                 % key rows are set in bold instead of shaded
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -152,19 +152,19 @@
 %% ---------------------------------------------------------------- boxes
 \RequirePackage[most]{tcolorbox}
 % One per task at most: the single sentence a judge should remember.
-\newtcolorbox{keyfinding}[1][Key finding]{enhanced,breakable,colback=mcmLight,colframe=mcmPrimary,
+\newtcolorbox{keyfinding}[1][Key finding]{enhanced,breakable,colback=white,colframe=black,
   boxrule=0pt,leftrule=2.5pt,arc=0pt,outer arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
-  fonttitle=\bfseries\small,coltitle=mcmDark,title={#1},attach title to upper={\ \ },
+  fonttitle=\bfseries\small,coltitle=black,title={#1},attach title to upper={\ \ },
   fontupper=\small,before skip=6pt,after skip=6pt}
 
 %% ---------------------------------------------------------------- memo / letter
 % \begin{memo*}{To}{From}{Date}{Subject} ... \end{memo*}   (one page, no equations)
 \newenvironment{memo*}[4]
   {\clearpage\section*{Memorandum}\addcontentsline{toc}{section}{Memorandum}%
-   \noindent{\color{mcmPrimary}\rule{\linewidth}{1.2pt}}\par\vspace{2pt}
+   \noindent\rule{\linewidth}{1.2pt}\par\vspace{2pt}
    \noindent\begin{tabular}{@{}>{\bfseries}l@{\ \ }l@{}}
      To: & #1\\ From: & #2\\ Date: & #3\\ Subject: & #4
-   \end{tabular}\par\vspace{2pt}\noindent{\color{mcmPrimary}\rule{\linewidth}{0.4pt}}\par\vspace{4pt}\small}
+   \end{tabular}\par\vspace{2pt}\noindent\rule{\linewidth}{0.4pt}\par\vspace{4pt}\small}
   {\par}
 
 %% ---------------------------------------------------------------- algorithms & code
@@ -172,9 +172,9 @@
 \RequirePackage{algpseudocode}
 \RequirePackage{listings}
 \lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=tb,framerule=0.6pt,
-  rulecolor=\color{mcmBaseline},backgroundcolor=\color{mcmLight!35},keywordstyle=\color{mcmPrimary}\bfseries,
-  commentstyle=\color{mcmBaseline}\itshape,stringstyle=\color{mcmAccentDark},showstringspaces=false,
-  columns=flexible,tabsize=4,numbers=left,numberstyle=\tiny\color{mcmBaseline},xleftmargin=1.5em}
+  rulecolor=\color{black},keywordstyle=\bfseries,
+  commentstyle=\itshape,stringstyle=\ttfamily,showstringspaces=false,
+  columns=flexible,tabsize=4,numbers=left,numberstyle=\tiny,xleftmargin=1.5em}
 
 %% ---------------------------------------------------------------- placeholders
 % \TBD{...} prints red text; scripts/check_paper.py refuses to pass while any remain.
