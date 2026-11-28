@@ -22,7 +22,7 @@ for xi, v in zip(x, r):
 ax.axhline(mu, color=MODEL, ls="--", lw=0.9, zorder=1, label=f"Mean {mu:.2f}")
 ax.axhline(1.0, color=W_COOL, lw=1.4, zorder=3, label="Physical limit (ratio = 1)")
 ax.set(xticks=x, xticklabels=[f"H{k}" for k in x], xlim=(0.4, 10.6), ylim=(0, 8.6),
-       ylabel=r"O$_2$ required / O$_2$ supplied")
+       ylabel=r"Required-to-supplied O$_2$ ratio")
 ax.bar([0], [0], color=G6B, label="6B heats")
 ax.bar([0], [0], color=G6C, label="6C heats")
 ax.legend(loc="upper left", ncol=2, fontsize=7, columnspacing=1.0)

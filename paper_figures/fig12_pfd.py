@@ -28,10 +28,10 @@ a.plot(mr.Q_m3_s, mr.Tau_obs_s, "D", ms=3.4, color=GOLD, mec="white", mew=0.4, l
 for qv in (3.0, 5.0):
     tv = tmix + vp / qv
     a.plot(qv, tv, "o", ms=4.5, color=MODEL, zorder=5)
-    a.annotate(f"{tv:.1f} s", xy=(qv, tv), xytext=((2.15, 21) if qv < 4 else (qv + 0.5, tv + 9)), fontsize=7.5, color=MODEL, weight="bold",
+    a.annotate(f"{tv:.1f} s", xy=(qv, tv), xytext=((2.15, 21) if qv < 4 else (qv + 0.45, 13)), fontsize=7.5, color=MODEL, weight="bold",
                arrowprops=dict(arrowstyle="-", color=MODEL, lw=0.5))
-a.set(xlim=(2.0, 7.2), ylim=(10, 100), xlabel=r"Lance O$_2$ flow $Q$ (m³/s)", ylabel=r"Flue-gas delay $\tau$ (s)")
-a.legend(loc="upper right", fontsize=6.5, handlelength=1.4, labelspacing=0.45)
+a.set(xlim=(2.0, 7.2), ylim=(10, 118), xlabel=r"Lance O$_2$ flow $Q$ (m³/s)", ylabel=r"Flue-gas delay $\tau$ (s)")
+a.legend(loc="upper right", fontsize=6.2, handlelength=1.4, labelspacing=0.3, borderaxespad=0.3)
 ms.panel_label(a, "(a)", loc="below")
 
 # (b) collapse of the oxygen-equivalent signal in the oxygen coordinate
@@ -52,7 +52,7 @@ ms.panel_label(b, "(b)", loc="below")
 # (c) leave-one-heat-out recalibration of the duct volume
 dv = fold["Train_dV_pipe_m3"].to_numpy()
 y = np.arange(10)[::-1]
-c.axvspan(lo, hi, color=W_PEACH, lw=0)
+c.axvspan(lo, hi, color="#F9EADB", lw=0)
 c.axvline(vp, color=MODEL, lw=1.0)
 cols = [G6B if i < 4 else G6C for i in range(10)]
 c.hlines(y, vp, dv, color=cols, lw=1.0)

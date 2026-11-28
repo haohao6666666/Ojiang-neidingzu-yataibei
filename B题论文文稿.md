@@ -136,7 +136,7 @@ Each attachment holds about 1,400 spectra of 2,047 wavelengths together with the
 
 ## Two Converter Groups and a Common Wavelength Grid
 
-The wavelength calibrations split the heats into two groups. Heats 1–4 (prefix 6B) cover 340.535–1027.963 nm, whereas Heats 5–10 (prefix 6C) cover 339.390–1023.303 nm; both grids have 2,047 points. Such different calibrations indicate two converters or two instruments, which later serve as a natural grouping of the heats. To compare the heats directly, we interpolate every spectrum onto a common grid from 341 to 1023 nm with a 1-nm step.
+The wavelength calibrations split the heats into two groups. Heats 1–4 (prefix 6B) cover 340.535–1027.963 nm, whereas Heats 5–10 (prefix 6C) cover 339.390–1023.303 nm; both grids have 2,047 points. Such different calibrations suggest two converters or two instruments, which later serve as a natural grouping of the heats. To compare the heats directly, we interpolate every spectrum onto a common grid from 341 to 1023 nm with a 1-nm step.
 
 Pixels that reach the 16-bit limit of 65,535 counts are saturated: their true values are only known to exceed this limit. We therefore exclude these pixels from every fit rather than use them as measurements. Saturation occurs mainly in the 6C group and affects at most 0.27% of the pixels of a heat (Table 2).
 
@@ -184,7 +184,7 @@ where $`t_{\mathrm{end}}`$ denotes the end of the blow and $`E_{\mathrm{CO}}`$, 
 
 - the ratio $`\alpha_{\mathrm{app}}`$ of Eq. (2) lies between 5.46 and 6.53 in all ten heats, with a mean of 5.92 and a coefficient of variation of 6.5%;
 
-- during the main blow, $`y_{\mathrm{CO}} + y_{\mathrm{CO_2}}`$ stays between 49 and 61 and remains at or below 72, which matches the typical composition of converter off-gas in percent by volume.
+- during the main blow, $`y_{\mathrm{CO}} + y_{\mathrm{CO_2}}`$ stays between 49 and 61 and never exceeds 72, which matches the typical composition of converter off-gas in percent by volume.
 
 ![Figure 5](B_APMCM_LaTeX/figures/png/fig05_carbon_oxygen_balance.png)
 
@@ -299,7 +299,7 @@ where $`\mu`$ is the mean log spectrum, the loadings $`\varphi_j`$ are interpola
 
 Three components suffice for the low-rank part $`\boldsymbol{L}`$ of Eq. (5). They explain at least 99.6% of the log-spectral variance in every heat, 99.8% on average. To select the rank, we hide 10% of the valid pixels of two representative heats and predict them. The hold-out error drops from 0.099 at $`r=1`$ to 0.032 at $`r=3`$ and then rises as additional components start to fit pixel noise, so we use $`r=3`$ for single-heat denoising. With this rank, the pixel and frame rules of Eqs. (7)–(8) flag 0.65–3.6% of the pixels and 33–117 isolated frames per heat.
 
-Each component has a clear physical meaning. Writing $`\operatorname{corr}(\cdot,\cdot)`$ for the Pearson correlation across frames:
+The two leading components have a clear physical meaning. Writing $`\operatorname{corr}(\cdot,\cdot)`$ for the Pearson correlation across frames:
 
 - **Component 1 measures brightness.** Its score follows the logarithm of the total intensity with $`\lvert\operatorname{corr}\rvert = 1.00`$ in every heat.
 
@@ -309,7 +309,7 @@ Each component has a clear physical meaning. Writing $`\operatorname{corr}(\cdot
 
 *Figure 7: RLR decomposition of Heat 3*
 
-In Heat 3, the decomposition makes this separation visible. Its low-rank part keeps the rise of the flame during ignition, the plateau of the main blow and the decay near the end (Figure 7b). The sparse part, by contrast, concentrates on two narrow bands at 767 nm and 589 nm, the two strongest emission peaks of the mean spectrum (Figure 7c). These lines fluctuate independently of the continuum and may correspond to the potassium doublet (766.5/769.9 nm) and the sodium D lines.
+In Heat 3, the decomposition makes this separation visible. Its low-rank part keeps the rise of the flame during ignition, the plateau of the main blow and the decay near the end (Figure 7b). The sparse part, by contrast, concentrates on two narrow bands at 767 nm and 589 nm, the two strongest emission peaks of the mean spectrum (Figure 7c). These lines fluctuate independently of the continuum and may correspond to the potassium doublet (766.5 and 769.9 nm) and the sodium D lines.
 
 Injected outliers provide a ground truth for the detector. We add spikes of 5–10 robust standard deviations to 1% of the pixels of Heats 3 and 8 and distort 1% of the frames with Gaussian bumps of 0.2–0.5 in log intensity. Detection quality is scored by
 
@@ -468,7 +468,7 @@ where the gate $`g(V)`$ switches the signal on when the first gas arrives. The p
 
 **▸ Step 2: Mixing and scaling**
 
-A first-order mixing stage with time constant $`T_{\mathrm{mix}}`$ maps the shifted curve $`u`$ to the modelled response $`\tilde{y}_{\mathrm{ox}}`$:
+A first-order mixing stage with time constant $`T_{\mathrm{mix}}`$ maps the shifted curve $`u`$ to the modeled response $`\tilde{y}_{\mathrm{ox}}`$:
 
 ``` math
 T_{\mathrm{mix}}\,\frac{\mathrm{d}\tilde{y}_{\mathrm{ox}}}{\mathrm{d}t} + \tilde{y}_{\mathrm{ox}}(t) = c_k\,u\bigl(V(t)\bigr), \tag{16}
@@ -517,7 +517,7 @@ The value of $`\Delta V_{\mathrm{pipe}}`$ is anchored mainly by the arrival of t
 
 ### Model-Free Check by Windowed Cross-Correlation
 
-A third check needs no transport model at all. Cross-correlating the first spectral component with CO over 120-s windows yields 44 windows with a distinct peak. Their delay decreases as the window-mean flow increases (Spearman $`\rho = -0.75`$, $`p = 3.4\times10^{-9}`$; Figure 13):
+A third check needs no transport model at all. Cross-correlating the first spectral component with CO over 120-s windows yields 44 windows with a distinct peak. Their delay decreases as the window-mean flow increases (Spearman $`\rho = -0.75`$, $`p = 3.4\times10^{-9}`$; Figure 13). Grouped by flow, the median delays are:
 
 - 89 s below 4.5 m$`^3`$/s (three windows) and 63 s at 4.5–5.0 m$`^3`$/s;
 
@@ -595,7 +595,7 @@ The DSS turns these features into a combined, self-correcting forecast in five s
 
 **▸ Step 1: Linear-tree predictor**
 
-Pure tree ensembles cannot extrapolate beyond the training range. This matters for Heat 1, whose CO reading is the highest of all heats between 30% and 65% of total oxygen and peaks at 59 near mid-blow. The predictor therefore adds gradient-boosted residual trees \[11\] to a ridge linear head on bounded features $`\boldsymbol{x}_{\mathrm{lin}}`$:
+Pure tree ensembles cannot extrapolate beyond the training range. This matters for Heat 1, whose CO reading is the highest of all heats between 30% and 65% of total oxygen and peaks at 59 vol.% near mid-blow. The predictor therefore adds gradient-boosted residual trees \[11\] to a ridge linear head on bounded features $`\boldsymbol{x}_{\mathrm{lin}}`$:
 
 ``` math
 \hat{y}(t) = \hat{\boldsymbol{\theta}}^{\top}\boldsymbol{x}_{\mathrm{lin}}(t) + f_{\mathrm{GBDT}}\bigl(\boldsymbol{x}(t)\bigr), \tag{20}
@@ -763,7 +763,7 @@ The main conclusions rest on a handful of parameters. We perturb each in turn an
 | 2 | Converter group | 6B, 6C | transport time differs by $\le$ 0.2 s |
 | 3 | Probe interval $N_{\mathrm{p}}$ | 15–120 s | CO $R^2$ 0.943–0.908 |
 
-- **Task 1.** A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $`r = 3`$, and ranks from 3 to 6 stay within 0.01 of it (Figure 16a). Neither the outlier rules nor the rank drives the reconstruction.
+- **Task 1.** A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $`r = 3`$, and ranks from 3 to 6 stay within 0.01 of it (Figure 16a). The reconstruction is therefore insensitive to both the outlier threshold and the rank.
 
 - **Task 2.** The mixing constant and the duct volume trade off against each other (Figure 16b): $`T_{\mathrm{mix}}`$ = 2, 5 and 10 s give $`\Delta V_{\mathrm{pipe}}`$ = 131.9, 127.1 and 122.0 m$`^3`$ and total delays at 4.5 m$`^3`$/s of 31.3, 33.3 and 37.1 s. The delay at the main-blow flow therefore varies by less than 6 s, the two converter groups share one duct model, and the time step of Heat 5 has a negligible effect.
 
@@ -801,7 +801,7 @@ One asymmetry deserves attention. With Smith correction at $`N_{\mathrm{p}} = 60
 
 Several extensions follow directly from the weaknesses. Additional heats with deliberate lance-flow steps would separate $`T_{\mathrm{mix}}`$ from $`\Delta V_{\mathrm{pipe}}`$ and test the steeper delay–flow law suggested by the windowed estimates. Radiometric calibration of the spectrometer would convert the color temperature of Eq. (18) into an absolute flame temperature. Pairing the predicted CO with the Stage IV decline could also provide an early endpoint indicator for decarburization.
 
-The framework transfers readily to other converters. Equation (3) requires only the cumulative oxygen and one calibrated duct volume, and the cross-heat spectral basis can be re-estimated from a handful of heats. The similarity weights of Eq. (21) then let each new heat borrow strength from comparable past blows. In plant operation, the probe interval can be chosen from Figure 15b to balance probe wear against accuracy, while the conformal interval flags heats that move outside prior training experience.
+The framework should transfer to other converters with little effort. Equation (3) requires only the cumulative oxygen and one calibrated duct volume, and the cross-heat spectral basis can be re-estimated from a handful of heats. The similarity weights of Eq. (21) then let each new heat borrow strength from comparable past blows. In plant operation, the probe interval can be chosen from Figure 15b to balance probe wear against accuracy, while the conformal interval flags heats that move outside prior training experience.
 
 # Conclusions
 

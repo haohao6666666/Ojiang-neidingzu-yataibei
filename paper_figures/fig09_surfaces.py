@@ -46,7 +46,7 @@ for i in range(10):
         ax.set_xticklabels(["", "6", "12"])
     ax.set_zticks([2.5, 3.5, 4.5])
     ax.set_zticklabels([])
-    ax.tick_params(labelsize=5.5, pad=-2.5, length=0)
+    ax.tick_params(labelsize=6.6, pad=-2.2, length=0)
     grp = ID[i][:2]
     ax.text2D(0.5, 0.90, f"Heat {k}", transform=ax.transAxes, ha="center", fontsize=7.5, color=W_LABEL)
 
