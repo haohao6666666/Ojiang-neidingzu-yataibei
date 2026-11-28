@@ -16,8 +16,8 @@ fig, (a, b, c) = ms.subplots(1, 3, frac=1.0, aspect=0.36, gridspec_kw={"width_ra
 # (a) delay versus lance flow
 q = np.linspace(2.0, 7.2, 300)
 a.fill_between(q, tmix + lo / q, tmix + hi / q, color="#C9C6E3", lw=0)
-a.plot(q, vp / q, color=GREY, lw=0.9, ls="--", label=r"$\Delta V/Q$ only")
-a.plot(q, tmix + vp / q, color=MODEL, lw=1.8, label=fr"PFD $\tau = {tmix:.0f} + {vp:.1f}/Q$")
+a.plot(q, vp / q, color=GREY, lw=0.9, ls="--", label=r"$\dfrac{\Delta V_{\mathrm{pipe}}}{Q}$ only")
+a.plot(q, tmix + vp / q, color=MODEL, lw=1.8, label=fr"PFD $\tau = {tmix:.0f} + \dfrac{{{vp:.1f}}}{{Q}}$")
 ig = ev[ev.Event == "Ignition"]
 mr = ev[ev.Event == "MainRamp"]
 a.plot(ig.Q_m3_s, ig.Tau_obs_s, "o", ms=3.6, mfc="white", mec=G6C, mew=0.8, label="Ignition")
@@ -25,10 +25,10 @@ a.plot(mr.Q_m3_s, mr.Tau_obs_s, "D", ms=3.4, color=GOLD, mec="white", mew=0.4, l
 for qv in (3.0, 5.0):
     tv = tmix + vp / qv
     a.plot(qv, tv, "o", ms=4.5, color=MODEL, zorder=5)
-    a.annotate(f"{tv:.1f} s", xy=(qv, tv), xytext=(qv + 0.5, tv + (5 if qv < 4 else 9)), fontsize=7.5, color=MODEL, weight="bold",
+    a.annotate(f"{tv:.1f} s", xy=(qv, tv), xytext=((2.15, 21) if qv < 4 else (qv + 0.5, tv + 9)), fontsize=7.5, color=MODEL, weight="bold",
                arrowprops=dict(arrowstyle="-", color=MODEL, lw=0.5))
 a.set(xlim=(2.0, 7.2), ylim=(10, 100), xlabel=r"Lance O$_2$ flow $Q$ (m³/s)", ylabel=r"Flue-gas delay $\tau$ (s)")
-a.legend(loc="upper right", fontsize=6.5, handlelength=1.4, labelspacing=0.3)
+a.legend(loc="upper right", fontsize=6.5, handlelength=1.4, labelspacing=0.45)
 ms.panel_label(a, "(a)", loc="below")
 
 # (b) collapse of the oxygen-equivalent signal in the oxygen coordinate
