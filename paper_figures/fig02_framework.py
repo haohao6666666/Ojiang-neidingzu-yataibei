@@ -56,15 +56,15 @@ for y, s in probs:
 
 # top-right: foundation
 t(965, 64, "Foundation", size=8.4, color=TEAL, weight="bold")
-t(1128, 64, "Oxygen-clock arrival map", size=8.6, weight="bold")
+t(1128, 64, "Plug-flow arrival-time map", size=8.6, weight="bold")
 t(1205, 172, r"$V(t_{\mathrm{arr}}) - V(t) = \Delta V_{\mathrm{pipe}}$", size=9.2)
 
 # middle: three task cards (header y 360-410, body 410-610)
-cards = [(50, 547, "#FDF1E6", "Task 1  ·  Spectral Cleaning",
+cards = [(50, 547, "#FDF1E6", "Task 1  ·  Spectral Reconstruction",
           ["Robust low-rank (RLR) model", "Pixel & frame outlier rules", "Continuous 3-D spectral surface"]),
-         (597, 1053, "#E2EEF8", "Task 2  ·  Oxygen, Gas & Delay",
+         (597, 1053, "#E2EEF8", "Task 2  ·  Oxygen–Gas & Delay",
           ["Six continuous process curves", "Four-stage oxygen–gas relation", "Plug-flow delay  τ(Q)"]),
-         (1135, 1622, "#FBE7E2", "Task 3  ·  Real-Time Soft Sensor",
+         (1135, 1622, "#FBE7E2", "Task 3  ·  Real-Time Prediction",
           ["Causal spectral features", "Soft-gated heat combination", "Smith correction & conformal band"])]
 for x0, x1, body, head, items in cards:
     veil(x0 + 4, 412, x1 - 4, 606, body)

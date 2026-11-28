@@ -31,7 +31,7 @@ For each of ten heats, the problem provides the full-process flame spectra (2,04
 Our work follows a \emph{diagnose--model--predict} pipeline in which each stage feeds the next (Figure~\ref{fig:2}):
 \begin{itemize}
 \item \textbf{Data diagnosis} (Section~\ref{sec:3}) fixes the time axis, the lance flow and the physical meaning of the gas readings, on which every later model depends.
-\item \textbf{A delay-aware framework} (Section~\ref{sec:4}) links each flame frame to the delayed gas reading it produces through an arrival-time map indexed by cumulative oxygen.
+\item \textbf{The foundation} (Section~\ref{sec:4}) builds a plug-flow arrival-time map that links each flame frame to the delayed gas reading it produces, using cumulative oxygen as the clock.
 \item \textbf{Task 1} (Section~\ref{sec:5}) learns a low-rank model of the flame spectra that removes outliers and supplies a compact spectral representation.
 \item \textbf{Task 2} (Section~\ref{sec:6}) partitions each blow into chemical stages and calibrates the duct volume that sets the flow-dependent delay.
 \item \textbf{Task 3} (Section~\ref{sec:7}) feeds the spectral basis of Task 1 and the delay map of Task 2 into a causal soft sensor, which combines heat-level models and corrects itself whenever a probe reading arrives.
@@ -164,7 +164,7 @@ The problem describes the CO and CO$_2$ values as volume flow rates in m$^3$/s, 
 \end{equation}
 where $t_{\mathrm{end}}$ denotes the end of the blow and $E_{\mathrm{CO}}$, $E_{\mathrm{CO_2}}$ are the time integrals of the readings. Physically, $\alpha_{\mathrm{app}}$ cannot exceed one, yet the data contradict this bound (Figure~\ref{fig:5}):
 \begin{itemize}
-\item the ratio $\alpha_{\mathrm{app}}$ lies between 5.46 and 6.53 in all ten heats, with a mean of 5.92 and a coefficient of variation of 6.5\%;
+\item the ratio $\alpha_{\mathrm{app}}$ of Eq.~(\ref{eq:massbal}) lies between 5.46 and 6.53 in all ten heats, with a mean of 5.92 and a coefficient of variation of 6.5\%;
 \item during the main blow, $y_{\mathrm{CO}} + y_{\mathrm{CO_2}}$ stays between 49 and 61 and remains at or below 72, which matches the typical composition of converter off-gas in percent by volume.
 \end{itemize}
 
@@ -176,7 +176,7 @@ where $t_{\mathrm{end}}$ denotes the end of the blow and $E_{\mathrm{CO}}$, $E_{
 
 The readings are therefore volume fractions (Assumption~\ref{as:4}). The cumulative emissions required by Task 2 are still computed as time integrals of the readings, and later conclusions rely on relative changes rather than on absolute gas volumes. If all blown oxygen leaves the bath as CO and CO$_2$, the stable ratio implies an effective diluted flue-gas flow of about 16.9~m$^3$/s. Its narrow spread also shows that the measurement chain behaves consistently across heats, which supports a common delay model.
 
-\section{Delay-Aware Dual-Modal Framework}\label{sec:4}
+\section{Foundation: Plug-Flow Arrival-Time Map}\label{sec:4}
 
 All three tasks hinge on one question: which gas reading belongs to which flame frame? The flame reports a bath event at once, whereas the analyzer reports the same event only after the gas has crossed the duct. We answer this question with an arrival-time map indexed by the cumulative oxygen $V(t)$.
 
@@ -261,7 +261,7 @@ where $\mu$ is the mean log spectrum, the loadings $\varphi_j$ are interpolated 
 
 \subsubsection{Low-Rank Structure and Outlier Detection}\label{sec:5.2.1}
 
-Three components suffice. They explain at least 99.6\% of the log-spectral variance in every heat, 99.8\% on average. To select the rank, we hide 10\% of the valid pixels of two representative heats and predict them. The hold-out error drops from 0.099 at $r=1$ to 0.032 at $r=3$ and then rises as additional components start to fit pixel noise, so we use $r=3$ for single-heat denoising. With this rank, RLR flags 0.65--3.6\% of the pixels and 33--117 isolated frames per heat.
+Three components suffice for the low-rank part $\bm{L}$ of Eq.~(\ref{eq:3}). They explain at least 99.6\% of the log-spectral variance in every heat, 99.8\% on average. To select the rank, we hide 10\% of the valid pixels of two representative heats and predict them. The hold-out error drops from 0.099 at $r=1$ to 0.032 at $r=3$ and then rises as additional components start to fit pixel noise, so we use $r=3$ for single-heat denoising. With this rank, the pixel and frame rules of Eqs.~(\ref{eq:zscore})--(\ref{eq:frame_z}) flag 0.65--3.6\% of the pixels and 33--117 isolated frames per heat.
 
 Each component has a clear physical meaning. Writing $\operatorname{corr}(\cdot,\cdot)$ for the Pearson correlation across frames:
 \begin{itemize}
@@ -281,7 +281,7 @@ Injected outliers provide a ground truth for the detector. We add spikes of 5--1
 \begin{equation}
 F_1 = \frac{2\,P_{\mathrm{rec}}\,R_{\mathrm{rec}}}{P_{\mathrm{rec}} + R_{\mathrm{rec}}}, \label{eq:f1}
 \end{equation}
-where $P_{\mathrm{rec}}$ is the precision (share of flagged items that are true outliers) and $R_{\mathrm{rec}}$ the recall (share of true outliers that are flagged). Table~\ref{tab:3} compares RLR with a one-dimensional Hampel filter \cite{ref:3}.
+where $P_{\mathrm{rec}}$ is the precision (share of flagged items that are true outliers) and $R_{\mathrm{rec}}$ the recall (share of true outliers that are flagged). Table~\ref{tab:3} compares RLR with a one-dimensional Hampel filter \cite{ref:3} in terms of precision, recall and the $F_1$ score of Eq.~(\ref{eq:f1}).
 
 \begin{table}[!htbp]
 \centering\small
@@ -376,7 +376,7 @@ where the derivative is evaluated by Eq.~(\ref{eq:slope}) and the integral by th
 \caption{Continuous process curves of Heat 3}\label{fig:10}
 \end{figure}
 
-The six curves of Heat 3 show the course of a typical blow (Figure~\ref{fig:10}). The lance flow holds at about 2.4~m$^3$/s during ignition, steps up to about 4.8~m$^3$/s in the main blow and rises again near the end (panel a). CO$_2$ peaks within the first three minutes, whereas CO rises later and stays high until the end of the blow (panels c and d). As a result, the cumulative emissions grow in opposite orders: the CO$_2$ curve rises early and flattens, while the CO curve starts slowly and steepens (panels e and f).
+The six curves of Heat 3 show the course of a typical blow (Figure~\ref{fig:10}). The lance flow holds at about 2.4~m$^3$/s during ignition, steps up to about 4.8~m$^3$/s in the main blow and rises again near the end (panel a). CO$_2$ peaks within the first three minutes, whereas CO rises later and stays high until the end of the blow (panels c and d). As a result, the cumulative emissions $E_g$ of Eq.~(\ref{eq:cum_emiss}) grow in opposite orders: the CO$_2$ curve rises early and flattens, while the CO curve starts slowly and steepens (panels e and f).
 \ifpaperappendix The remaining nine process plots are in Appendix~\ref{app:heat-figures}.\fi
 
 \subsection{Four-Stage Oxygen--Gas Relationship}\label{sec:6.2}
@@ -391,7 +391,7 @@ A piecewise-linear model with three breakpoints captures these stages. For each 
 \begin{equation}
 y_{\mathrm{CO}}(V) = \beta_0 + \beta_1 V + \sum_{m=1}^{3} \delta_m\,(V - V_m)_{+}, \label{eq:piecewise}
 \end{equation}
-where $(x)_+ = \max(x,0)$ and $\delta_m$ is the slope change at breakpoint $V_m$. A grid search places $V_2$ before 60\% and $V_3$ after 75\% of total oxygen. The fits reach $R^2 = 0.956$--$0.997$, and Table~\ref{tab:5} summarizes the four stages.
+where $(x)_+ = \max(x,0)$ and $\delta_m$ is the slope change at breakpoint $V_m$. A grid search places $V_2$ before 60\% and $V_3$ after 75\% of total oxygen. The fits of Eq.~(\ref{eq:piecewise}) reach $R^2 = 0.956$--$0.997$, and Table~\ref{tab:5} converts the breakpoints $V_m$ into blowing progress $p$.
 
 \begin{table}[!htbp]
 \centering\small
@@ -423,7 +423,22 @@ The four stages follow converter bath chemistry:
 \caption{Four-stage CO and CO$_2$ trajectories against cumulative oxygen}\label{fig:11}
 \end{figure}
 
-The same breakpoints recur in every heat (Figure~\ref{fig:11}) and also govern the cumulative emissions: a piecewise-linear fit of $E_{\mathrm{CO}}(V)$ and $E_{\mathrm{CO_2}}(V)$ reaches $R^2 = 0.998$, with a lower AIC than logistic or quadratic fits. Between the two converter groups, only the Stage III slope differs significantly (Mann--Whitney test, $p = 0.02$).
+The same breakpoints recur in every heat (Figure~\ref{fig:11}) and also govern the cumulative emissions. A piecewise-linear fit of $E_{\mathrm{CO}}(V)$ and $E_{\mathrm{CO_2}}(V)$ reaches $R^2 = 0.998$ on average and gives the lowest AIC in 16 of the 20 heat--gas cases (Table~\ref{tab:cumfit}). Between the two converter groups, only the Stage III slope differs significantly (Mann--Whitney test, $p = 0.02$).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Fits of the cumulative emissions against cumulative oxygen (ten heats)}\label{tab:cumfit}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c c c@{}}
+\toprule
+\rowcolor{mcmLight}\textbf{Model of $E_g(V)$} & \textbf{Mean AIC, $E_{\mathrm{CO}}$} & \textbf{Mean AIC, $E_{\mathrm{CO_2}}$} & \textbf{Lowest AIC (of 20 cases)} \\
+\midrule
+Quadratic & 4624 & 3837 & 0 \\
+Logistic & 4242 & 3650 & 4 \\
+\hlrow\textbf{Piecewise linear, Eq.~(\ref{eq:piecewise}) form} & \textbf{3953} & \textbf{3535} & \textbf{16} \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \subsection{Plug-Flow Delay Model (PFD)}\label{sec:6.3}
 
@@ -459,7 +474,7 @@ We choose the five shared parameters to minimize the mean of $1-R^2$ over the he
 
 \subsubsection{Duct Volume and the Delay Curve}\label{sec:6.4.1}
 
-PFD gives $\Delta V_{\mathrm{pipe}} = 127.1$~m$^3$ with a 95\% bootstrap interval of 123.4--132.6~m$^3$ and a global $R^2$ of 0.976. The estimate is stable: calibrating it ten times, each time without one heat, gives 127.1 $\pm$ 0.9~m$^3$ (Figure~\ref{fig:12}c). Substituting it into Eq.~(\ref{eq:2}) yields the delay law
+Fitting Eqs.~(\ref{eq:5})--(\ref{eq:pfd_mix}) to all ten heats gives $\Delta V_{\mathrm{pipe}} = 127.1$~m$^3$ with a 95\% bootstrap interval of 123.4--132.6~m$^3$ and a global $R^2$ of 0.976. The estimate is stable: calibrating it ten times, each time without one heat, gives 127.1 $\pm$ 0.9~m$^3$ (Figure~\ref{fig:12}c). Substituting it into Eq.~(\ref{eq:2}) yields the delay law
 \begin{equation}
 \tau(Q) = 5 + \frac{127.1}{Q}\ \mathrm{s}, \label{eq:6}
 \end{equation}
@@ -502,7 +517,7 @@ Because window time correlates only weakly with flow ($\rho = -0.12$), this decl
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.72\linewidth]{figures/fig13_windowed_delay_vs_flow.pdf}
+\includegraphics[width=0.66\linewidth]{figures/fig13_windowed_delay_vs_flow.pdf}
 \caption{Windowed cross-correlation delay versus lance flow}\label{fig:13}
 \end{figure}
 
@@ -630,7 +645,7 @@ where $\hat{q}_{0.90}$ is the empirical 90\% quantile of the normalized inner-lo
 
 \subsubsection{Ablation and Model Combination}\label{sec:7.3.1}
 
-Table~\ref{tab:8} compares the model variants under LOHO; higher $R^2$ and lower RMSE are better.
+Table~\ref{tab:8} compares the model variants under LOHO by the mean $R^2$ of Eq.~(\ref{eq:r2}) and the RMSE; higher $R^2$ and lower RMSE are better.
 
 \begin{table}[!htbp]
 \centering\small
@@ -664,7 +679,28 @@ Three conclusions emerge from the ablation:
 \item \textbf{Soft gating is the preferred base.} It closely matches pooling on all ten heats while providing an explicit heat-combination mechanism and a unified base for the Smith correction, so it serves as our zero-probe DSS.
 \end{itemize}
 
-The process features alone already explain much of the CO variation, because the blowing progress determines the stage. The spectra add information within each stage. Near the stage breakpoints, the DSS lowers the CO error from 8.02 to 7.55 and improves the steady stages for both gases. In the 10\% of time with the fastest flow changes, however, its error exceeds that of the process-only model: the flame responds to a flow change at once, whereas the gas follows with a lag.
+The process features alone already explain much of the CO variation, because the blowing progress determines the stage. The spectra add information within each stage, as Table~\ref{tab:regime} shows by splitting the error into three operating regimes:
+\begin{itemize}
+\item \textbf{near the stage breakpoints} ($\pm$30~s), the DSS lowers the CO error from 8.02 to 7.55;
+\item \textbf{in the steady stages}, it improves both gases (CO: 5.75 to 5.47; CO$_2$: 2.21 to 2.06);
+\item \textbf{in the 10\% of time with the fastest flow changes}, its error exceeds that of the process-only model, because the flame responds to a flow change at once, whereas the gas follows with a lag.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{RMSE of the process-only model and the DSS in three operating regimes}\label{tab:regime}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c c c c@{}}
+\toprule
+\rowcolor{mcmLight} & \multicolumn{2}{c}{\textbf{CO RMSE}} & \multicolumn{2}{c}{\textbf{CO$_2$ RMSE}} \\
+\rowcolor{mcmLight}\textbf{Regime} & \textbf{Process only} & \textbf{DSS} & \textbf{Process only} & \textbf{DSS} \\
+\midrule
+Stage breakpoints ($\pm$30 s) & 8.02 & \textbf{7.55} & \textbf{2.90} & 3.03 \\
+Steady stages & 5.75 & \textbf{5.47} & 2.21 & \textbf{2.06} \\
+Fastest 10\% of flow changes & \textbf{6.34} & 6.99 & \textbf{2.50} & 2.83 \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \subsubsection{Generalization to All Ten Heats}\label{sec:7.3.2}
 
@@ -693,7 +729,7 @@ Probe correction helps most where the zero-probe model is weakest. A reading eve
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig14_loho_predictions.pdf}
+\includegraphics[width=0.9\linewidth]{figures/fig14_loho_predictions.pdf}
 \caption{Zero-probe DSS predictions with 90\% conformal intervals}\label{fig:14}
 \end{figure}
 
@@ -722,23 +758,19 @@ Without probe readings, the soft sensor predicts CO with a mean LOHO $R^2$ of 0.
 
 \section{Sensitivity Analysis}\label{sec:8}
 
-The main conclusions rest on a handful of parameters. We perturb each in turn and judge it by the quantity it could change; Table~\ref{tab:9} lists all perturbations, and Figure~\ref{fig:16} plots the three most influential ones.
+The main conclusions rest on a handful of parameters. We perturb each in turn and judge it by the quantity it could change. Figure~\ref{fig:16} plots the three most influential parameters, one per task, and Table~\ref{tab:9} lists the remaining checks.
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Sensitivity of the main results}\label{tab:9}
+\caption{Further sensitivity checks}\label{tab:9}
 \renewcommand{\arraystretch}{1.06}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}c l l l@{}}
 \toprule
 \rowcolor{mcmLight}\textbf{Task} & \textbf{Parameter} & \textbf{Values tested} & \textbf{Effect on the result} \\
 \midrule
 1 & Outlier threshold & 4$\sigma$, 5$\sigma$, 6$\sigma$ & flagged pixels 2.5\%, 2.2\%, 2.1\% \\
-1 & Rank $r$ & 2, 3, 4, 5, 6 & hold-out error 0.046, 0.032, 0.035, 0.041, 0.040 \\
-2 & Mixing constant $T_{\mathrm{mix}}$ & 2, 5, 10 s & $\Delta V_{\mathrm{pipe}}$ = 131.9, 127.1, 122.0 m$^3$ \\
 2 & Time step of Heat 5 & 1 s, 0.5 s & transport time changes by $<$ 0.5 s \\
 2 & Converter group & 6B, 6C & transport time differs by $\le$ 0.2 s \\
-3 & $\Delta V_{\mathrm{pipe}}$, zero probe & $\pm$10\% & $R^2$ changes by $\le$ 0.003 \\
-3 & $\Delta V_{\mathrm{pipe}}$, Smith, $N_{\mathrm{p}}$ = 60 s & $\pm$10\% & CO $R^2$ within 0.003 \\
 3 & Probe interval $N_{\mathrm{p}}$ & 15--120 s & CO $R^2$ 0.943--0.908 \\
 \bottomrule
 \end{tabular*}
@@ -746,7 +778,7 @@ The main conclusions rest on a handful of parameters. We perturb each in turn an
 
 \begin{itemize}
 \item \textbf{Task 1.} A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $r = 3$, and ranks from 3 to 6 stay within 0.01 of it (Figure~\ref{fig:16}a). Neither the outlier rules nor the rank drives the reconstruction.
-\item \textbf{Task 2.} The mixing constant and the duct volume trade off against each other (Figure~\ref{fig:16}b): at 4.5~m$^3$/s, $T_{\mathrm{mix}}$ = 2, 5 and 10~s give total delays of 31.3, 33.3 and 37.1~s. The delay at the main-blow flow therefore varies by less than 6~s, the two converter groups share one duct model, and the time step of Heat~5 has a negligible effect.
+\item \textbf{Task 2.} The mixing constant and the duct volume trade off against each other (Figure~\ref{fig:16}b): $T_{\mathrm{mix}}$ = 2, 5 and 10~s give $\Delta V_{\mathrm{pipe}}$ = 131.9, 127.1 and 122.0~m$^3$ and total delays at 4.5~m$^3$/s of 31.3, 33.3 and 37.1~s. The delay at the main-blow flow therefore varies by less than 6~s, the two converter groups share one duct model, and the time step of Heat~5 has a negligible effect.
 \item \textbf{Task 3.} This is the most critical check, because the delay defines the prediction target. We perturb the duct volume by $\pm$10\% during both training and Smith correction, while the evaluation keeps the calibrated target. Zero-probe accuracy shifts by at most 0.003 for both gases, and corrected CO accuracy likewise stays within 0.003 (Figure~\ref{fig:16}c).
 \end{itemize}
 
