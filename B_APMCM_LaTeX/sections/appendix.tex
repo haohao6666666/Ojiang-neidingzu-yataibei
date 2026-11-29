@@ -115,3 +115,64 @@ All preprocessing, modeling, and validation computations were implemented in Pyt
 
 \subsection{Automated Causality and Fold-Isolation Checks}
 \VerbatimInput[fontsize=\scriptsize,baselinestretch=0.92,breaklines,breakanywhere,breakanywheresymbolpre={},numbers=left,numbersep=4pt]{source-listings/core_validation_checks.py}
+
+\clearpage
+\section{Report on Use of AI}\label{app:ai}
+
+\textbf{Statement of Team Authorship and Responsibility.} All problem formulation, physical data diagnosis (Attachment~1 repair, Heat~5 sampling-step identification, oxygen-counter beat suppression, and carbon--oxygen balance verification), model design (RLR, four-stage piecewise regression, PFD arrival-time mapping, and the causal DSS with Smith correction and split conformal intervals), numerical implementation, validation, and final conclusions were independently conceived, executed, and verified by our team. Generative AI tools were used strictly in an auxiliary role for domain-physics cross-checks, algorithmic trade-off consultation, numerical troubleshooting, and English copy-editing. Every AI output was critically checked against physical principles, peer-reviewed literature, and our experimental data; suggestions that conflicted with parameter identifiability or strict causality were explicitly modified or rejected.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Summary of auxiliary AI tool usage and independent team verification}\label{tab:ai_summary}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}p{.24\linewidth} p{.34\linewidth} X@{}}
+\toprule
+\textbf{Tool and Version} & \textbf{Auxiliary Scope} & \textbf{Independent Team Verification} \\
+\midrule
+OpenAI ChatGPT (GPT-5, Nov 2026) & Domain spectroscopy cross-check; algorithmic and numerical conditioning consultation & Verified against NIST atomic lines, cited literature \cite{ref:10,ref:2,ref:5,ref:8,ref:9}, synthetic recovery tests, and zero-leakage checks \\
+Google Gemini (Gemini 2.5 Pro, Nov 2026) & Academic English copy-editing, punctuation consistency, and LaTeX float troubleshooting & Reviewed line by line by the team; all equations, tables, and numerical values preserved unchanged \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=6pt]
+\item \textbf{OpenAI ChatGPT (GPT-5, November 2026) --- Domain Spectroscopy Verification (Task~1, Section~\ref{sec:5.2.1})}
+
+\noindent\textbf{Query 1:} \emph{In basic oxygen furnace converter-mouth flame spectroscopy (340--1025~nm), our sparse residual matrix consistently isolates two narrow emission bands near 589~nm and 767~nm that fluctuate independently of the smooth thermal continuum. What atomic species produce these bands in converter steelmaking, and why do their intensities decouple from broadband thermal radiation?}
+
+\noindent\textbf{Output:} The two bands match the sodium D resonance doublet (589.0/589.6~nm) and the potassium K~I resonance doublet (766.5/769.9~nm). Because alkali metals have low ionization potentials and volatilize from hot-metal impurities and slag fluxes, their discrete line intensities respond sharply to local gas-phase excitation, flame chemistry, and post-combustion rather than scaling monotonically with bulk continuum temperature.
+
+\noindent\textbf{Team Verification and Decision:} We cross-checked the empirical peak wavelengths in \texttt{q1\_emission\_peaks.csv} against NIST atomic spectra tables, stated the physical attribution cautiously in Section~\ref{sec:5.2.1}, and independently confirmed through Task~3 partial least squares VIP analysis (Figure~\ref{fig:15}c) that these exact bands carry the highest predictive importance for CO and CO$_2$.
+
+\item \textbf{OpenAI ChatGPT (GPT-5, November 2026) --- Low-Rank Decomposition Formulation (Task~1, Section~\ref{sec:5.1})}
+
+\noindent\textbf{Query 2:} \emph{When applying classical convex Principal Component Pursuit (PCP) to a $1400 \times 683$ log-intensity flame-spectrum matrix with strong multiplicative flicker and pervasive sensor noise, the recovered low-rank component exhibits an inflated numerical rank ($\approx 430$) rather than a compact physical subspace. Why does convex nuclear-norm PCP over-estimate rank here, and what non-convex rank-constrained alternative preserves a small fixed rank $r$ while isolating sparse spikes?}
+
+\noindent\textbf{Output:} Standard convex PCP assumes $\bm{X} = \bm{L} + \bm{S}$ without dense background noise $\bm{N}$. Under pervasive dense noise, nuclear-norm minimization spreads noise energy across hundreds of small singular values, inflating the numerical rank. A GoDec-type alternating projection scheme that alternates rank-$r$ truncated SVD with sparse hard thresholding maintains an explicit rank constraint, with $r$ chosen by masked-entry cross-validation.
+
+\noindent\textbf{Team Verification and Decision:} Having already observed PCP rank inflation across all ten heats (ranks 426--446), our team independently designed and coded the four-step RLR pipeline (Eqs.~(\ref{eq:3})--(\ref{eq:4})), adding per-wavelength MAD scaling and a 5-s run-length safeguard to distinguish process transitions from glitches. We selected $r=3$ via 10\% masked-pixel cross-validation (Figure~\ref{fig:16}a) and validated detection accuracy via synthetic spike/frame injection tests ($F_1 = 0.891$ vs.\ 0.218 for a Hampel filter; Table~\ref{tab:3}).
+
+\item \textbf{OpenAI ChatGPT (GPT-5, November 2026) --- Numerical Conditioning in Plug-Flow Calibration (Task~2, Section~\ref{sec:6.3})}
+
+\noindent\textbf{Query 3:} \emph{In our five-parameter plug-flow plus first-order mixing delay model, parameters span four orders of magnitude (ignition level $\eta \approx 0.15$ versus end-of-blow oxygen $V_{\mathrm{e}} \approx 3600\text{ m}^3$). Running L-BFGS-B in raw physical units stalls near the initial guess. How does this scale disparity affect L-BFGS-B finite-difference gradients, and how should we condition the optimization?}
+
+\noindent\textbf{Output:} L-BFGS-B initializes its inverse-Hessian approximation as the identity matrix and applies a uniform finite-difference step \texttt{eps}, causing poorly scaled curvature updates when variable magnitudes differ by $10^4\times$. Rescaling variables to $\mathcal{O}(1)$ via characteristic constants $u_i = \theta_i / s_i$ and matching box bounds restores conditioning; jointly optimizing $T_{\mathrm{mix}}$ with multi-start initialization can further test identifiability.
+
+\noindent\textbf{Team Verification and Decision:} We adopted $\mathcal{O}(1)$ parameter rescaling in \texttt{solve\_pfd\_kinetics} and verified global convergence via noisy blind-start synthetic recovery ($\Delta V_{\mathrm{true}} = 135.0\text{ m}^3$ recovered as $135.3\text{ m}^3$ from starts at 45 and 210~m$^3$). However, we \emph{rejected} the suggestion to free $T_{\mathrm{mix}}$ jointly after our profile grid check (Figure~\ref{fig:16}b) showed $T_{\mathrm{mix}}$--$\Delta V_{\mathrm{pipe}}$ collinearity under narrow main-blow flows, fixing $T_{\mathrm{mix}} = 5$~s with explicit sensitivity bounds.
+
+\item \textbf{OpenAI ChatGPT (GPT-5, November 2026) --- Extrapolation and Causal Dead-Time Compensation (Task~3, Section~\ref{sec:7.2})}
+
+\noindent\textbf{Query 4:} \emph{Our leave-one-heat-out gradient-boosted tree soft sensor under-predicts Heat~1, whose mid-blow CO exceeds all other heats, and drifts when sparse delayed analyzer readings arrive roughly 30~s late. What causal architecture enables bounded extrapolation, dead-time bias correction without future leakage, and distribution-free prediction intervals?}
+
+\noindent\textbf{Output:} Three complementary techniques apply: (i) residual boosting on top of a ridge linear head with smoothly bounded features (\texttt{tanh}-clamped standardized inputs) for controlled extrapolation; (ii) a Smith-predictor observer comparing each arriving analyzer reading at time $t$ against the archived forecast made one lag earlier to update an exponentially smoothed bias; and (iii) locally scaled split conformal prediction calibrated on inner-fold out-of-fold residuals.
+
+\noindent\textbf{Team Verification and Decision:} Our team implemented the complete DSS pipeline (\texttt{core\_task3\_dss.py}), combining these ideas with our own first-60-s causal similarity soft-gating scheme (Eq.~(\ref{eq:7})). Crucially, we \emph{modified} the standard fixed-lag Smith lookup by replacing it with our cumulative-oxygen inverse arrival map $k_{\mathrm{src}}[k] \le k$ so dead-time matching stays accurate across variable lance flows, and wrote automated future-tampering and fold-isolation tests (\texttt{core\_validation\_checks.py}) confirming bit-exact zero leakage.
+
+\item \textbf{Google Gemini (Gemini 2.5 Pro, November 2026) --- Academic English Copy-Editing and LaTeX Layout (Manuscript Polish)}
+
+\noindent\textbf{Query 5:} \emph{Review our drafted manuscript sections for concise academic English, US spelling and Oxford-comma consistency, and LaTeX float placement without modifying any mathematical formulation, methodological claim, or numerical result.}
+
+\noindent\textbf{Output:} Identified minor colloquialisms (e.g., replacing ``hide'' with ``mask'', ``wears fast'' with ``wears rapidly'', and ``outside the training experience'' with ``outside the training domain''), flagged a wording inconsistency in Assumption~1 (``long and narrow compared with its diameter'' revised to ``long compared with its diameter''), suggested standardizing Oxford commas and figure-caption punctuation, and recommended float placement adjustments (\texttt{[!hb]} for Algorithm~\ref{alg:dss} and tight \texttt{baselinestretch} for verbatim listings).
+
+\noindent\textbf{Team Verification and Decision:} Every suggested edit was reviewed line by line by the team against our experimental tables and figures; only edits preserving exact technical meaning were accepted, and all 24 equations, 12 main tables, and 34 figures were verified unchanged after recompilation.
+\end{enumerate}
