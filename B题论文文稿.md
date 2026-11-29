@@ -35,7 +35,9 @@ Basic oxygen steelmaking turns hot metal into steel by blowing high-purity oxyge
 
 - a **Raman analyzer** at the flue-gas bend, which records the CO and CO$`_2`$ contents at the same rate.
 
-These two sensors see the same reactions at different times. Flame radiation responds to the bath immediately, whereas the gas must first travel through the hood and the duct (Figure 1b). A decision based on the analyzer therefore refers to a bath state that is already about half a minute old. Moreover, the sampling probe wears quickly in the hot, dusty duct, so frequent sampling is costly. Earlier studies have analyzed large converter flame-spectrum data sets with the Hilbert–Huang transform \[2\] and designed soft sensors for processes with variable time delay \[3\]. Combining the two ideas points to a soft sensor that reads the off-gas state from the flame: it would deliver the signal earlier and call on the probe only occasionally. For orientation, Figure 1a shows a converter shop during hot-metal charging (DDEKK, Wikimedia Commons, CC0).
+These two sensors see the same reactions at different times. Flame radiation responds to the bath immediately, whereas the gas must first travel through the hood and the duct (Figure 1b). A decision based on the analyzer therefore refers to a bath state that is already about half a minute old. Moreover, the sampling probe wears quickly in the hot, dusty duct, so frequent sampling is costly.
+
+Earlier studies have analyzed large converter flame-spectrum data sets with the Hilbert–Huang transform \[2\] and designed soft sensors for processes with variable time delay \[3\]. Combining the two ideas points to a soft sensor that reads the off-gas state from the flame: it would deliver the signal earlier and call on the probe only occasionally. For orientation, Figure 1a shows a converter shop during hot-metal charging (DDEKK, Wikimedia Commons, CC0).
 
 ![Figure 1](B_APMCM_LaTeX/figures/png/fig01_dual_modal_schematic.png)
 
@@ -113,7 +115,7 @@ Table 1 lists the main symbols; we define symbols used only locally where they 
 
 # Data Preprocessing
 
-Each attachment holds about 1,400 spectra of 2,047 wavelengths together with the matching oxygen and gas records. Every later model depends on three items: the time axis, the lance flow and the meaning of the gas readings. A five-step workflow examines them before any modeling (Figure 3), and Table 2 summarizes the ten heats after preprocessing.
+Each attachment holds 775–1,555 spectra of 2,047 wavelengths together with the matching oxygen and gas records. Every later model depends on three items: the time axis, the lance flow and the meaning of the gas readings. A five-step workflow examines them before any modeling (Figure 3), and Table 2 summarizes the ten heats after preprocessing.
 
 ![Figure 3](B_APMCM_LaTeX/figures/png/fig03_preprocessing_workflow.png)
 
@@ -156,7 +158,7 @@ We adopt the 1-s step and evaluate the 0.5-s alternative in the sensitivity anal
 
 ## Beat Artifact of the Oxygen Counter
 
-A second artifact hides in the oxygen record, whose cumulative value does not grow smoothly. The counter advances in steps of about 4.73 m$`^3`$, and the median step varies by at most 0.03 m$`^3`$ among the ten heats. Updates arrive roughly once per second, while the logger samples every 0.5 s. Because the two clocks drift against each other, the counter skips one update about every 11 s and then reports a double step (Figure 4a). Direct differencing therefore turns a nearly constant flow into a periodic spike train between zero and twice the true value.
+A second artifact hides in the oxygen record, whose cumulative value does not grow smoothly. The counter advances in steps of about 4.73 m$`^3`$ (4.72 m$`^3`$ in Heat 3), and the median step varies by at most 0.03 m$`^3`$ among the ten heats. Updates arrive roughly once per second, while the logger samples every 0.5 s. Because the two clocks drift against each other, the counter skips one update about every 11 s and then reports a double step (Figure 4a). Direct differencing therefore turns a nearly constant flow into a periodic spike train between zero and twice the true value.
 
 Two steps recover a clean lance flow. First, isotonic regression keeps $`V(t)`$ non-decreasing. Second, we estimate the flow as the least-squares slope of $`V`$ over a sliding window $`\mathcal{W}_t`$ of length $`W`$:
 
@@ -170,7 +172,7 @@ where $`t_i`$ and $`V_i`$ are the samples inside the window and $`\bar{t}`$, $`\
 
 *Figure 4: Oxygen-counter beat artifact in Heat 3*
 
-Shorter windows leave the beat visible in the main blow of Heat 3 (Figure 4b). The 5-s slope still oscillates between 4 and 6 m$`^3`$/s, and the 12-s slope keeps a visible ripple. With $`W = 24`$ s, the residual standard deviation of the flow falls from 0.27 to 0.16 m$`^3`$/s in Heat 3 and by 24–40% in the other heats. A longer window would remove more ripple but also blur real changes of the lance flow, so 24 s is the shortest window that covers two full beats.
+Shorter windows leave the beat visible in the main blow of Heat 3 (Figure 4b). The 5-s slope still oscillates between 4 and 6 m$`^3`$/s, and the 12-s slope keeps a visible ripple. With $`W = 24`$ s, the residual standard deviation of the flow falls from 0.27 to 0.16 m$`^3`$/s in Heat 3 and by 24–39% in the other heats. A longer window would remove more ripple but also blur real changes of the lance flow, so 24 s is the shortest window that covers two full beats.
 
 ## Carbon–Oxygen Balance Check
 
@@ -184,7 +186,7 @@ where $`t_{\mathrm{end}}`$ denotes the end of the blow and $`E_{\mathrm{CO}}`$, 
 
 - the ratio $`\alpha_{\mathrm{app}}`$ of Eq. (2) lies between 5.46 and 6.53 in all ten heats, with a mean of 5.92 and a coefficient of variation of 6.5%;
 
-- during the main blow, $`y_{\mathrm{CO}} + y_{\mathrm{CO_2}}`$ stays between 49 and 61 and never exceeds 72, which matches the typical composition of converter off-gas in percent by volume.
+- during the main blow, $`y_{\mathrm{CO}} + y_{\mathrm{CO_2}}`$ stays between 49 and 61 and does not exceed 72, which matches the typical composition of converter off-gas in percent by volume.
 
 ![Figure 5](B_APMCM_LaTeX/figures/png/fig05_carbon_oxygen_balance.png)
 
@@ -359,7 +361,7 @@ The ten continuous surfaces share one pattern (Figure 9). First, a dark ignitio
 
 *Figure 9: Continuous 3D spectral surfaces of the ten heats*
 
-These results complete Task 1 and prepare the two tasks that follow. The rise and decline of the surfaces supply an optical check on the gas stages of Task 2, the low-rank scores become the compact spectral features of Task 3, and the two emission lines isolated by the sparse part reappear in Section 7.3.3 as the wavelengths that carry most off-gas information.
+These results complete Task 1 and prepare the two tasks that follow. For Task 2, the rise and decline of the surfaces supply an optical check on the gas stages. For Task 3, the low-rank scores become compact spectral features, and the two emission lines isolated by the sparse part reappear in Section 7.3.3 as the wavelengths that carry most off-gas information.
 
 # Task 2: Oxygen–Gas Relation and Variable Delay
 
@@ -541,7 +543,7 @@ Table 8 brings the independent estimates together. The windowed estimates fall 
 | Windowed cross-correlation, 44 windows | 3.2–5.7 | median 40.5 |
 | Constant delay maximizing spectral predictability | full blow | 31 |
 
-Task 2 therefore hands two results to the real-time predictor. The stage breakpoints explain why the blowing progress $`p(t)`$ is an informative feature, and the delay law of Eq. (17) fixes the target that the flame must anticipate: about 59 s ahead at ignition and about 30 s ahead in the main blow.
+Task 2 therefore hands two results to the real-time predictor. The stage breakpoints explain why the blowing progress $`p(t)`$ is an informative feature. The delay law of Eq. (17) fixes the target that the flame must anticipate, about 59 s ahead at ignition and about 30 s ahead in the main blow.
 
 # Task 3: Real-Time Off-Gas Prediction
 
@@ -565,7 +567,7 @@ At time $`t`$, the flame reflects the bath state at $`t`$, whereas the analyzer 
 
 We first trim the noisy edges of each frame: we subtract the ultraviolet dark baseline below 385 nm, smooth the spectrum along wavelength and resample it onto 127 points between 380 and 1010 nm.
 
-RLR serves the offline analysis of Task 1, where saturated pixels are simply filled. An online predictor must also respect that a saturated pixel lies above the detector limit. We therefore clean the training spectra with a censoring-aware variant of the same low-rank idea: a soft-thresholded rank-12 SVD of the log spectra that keeps every filled saturated pixel at or above the saturation level, followed by smoothing along wavelength.
+RLR serves the offline analysis of Task 1, where saturated pixels are simply filled. An online predictor must also respect that a saturated pixel lies above the detector limit. We therefore clean the training spectra with a censoring-aware variant of the same low-rank idea. It applies a soft-thresholded rank-12 SVD to the log spectra, keeps every filled saturated pixel at or above the saturation level and then smooths along wavelength.
 
 Pooling the cleaned spectra of all training heats and both converters yields an eight-dimensional basis. It is wider than the three components of a single heat, because it must also cover the differences between heats and converters. Projecting each new frame onto this basis, with saturated pixels excluded, compresses 127 correlated channels into eight scores.
 
@@ -740,7 +742,7 @@ With the DSS, the probe changes from a continuous sensor into an occasional cali
 
 - sampling every 60 s saves 99.2% of the readings and keeps the CO $`R^2`$ at 0.920, and sampling every 30 s saves 98.3% and reaches 0.934;
 
-- even under continuous sampling, the corrected prediction beats the lagged reading (0.949 versus 0.916 for CO), because it compensates for the 30-s transport delay.
+- even under continuous sampling, the corrected prediction beats the lagged reading (0.949 versus 0.916 for CO), because it compensates for the flue-gas delay of about 30 s.
 
 ![Figure 15](B_APMCM_LaTeX/figures/png/fig15_transfer_probe_vip.png)
 
@@ -758,14 +760,14 @@ The main conclusions rest on a handful of parameters. We perturb each in turn an
 
 | **Task** | **Parameter** | **Values tested** | **Effect on the result** |
 | --- | --- | --- | --- |
-| 1 | Outlier threshold | 4$\sigma$, 5$\sigma$, 6$\sigma$ | flagged pixels 2.5%, 2.2%, 2.1% |
+| 1 | Outlier threshold | 4$\sigma$, 5$\sigma$, 6$\sigma$ | mean flagged pixels 2.5%, 2.2%, 2.1% |
 | 2 | Time step of Heat 5 | 1 s, 0.5 s | transport time changes by $<$ 0.5 s |
 | 2 | Converter group | 6B, 6C | transport time differs by $\le$ 0.2 s |
 | 3 | Probe interval $N_{\mathrm{p}}$ | 15–120 s | CO $R^2$ 0.943–0.908 |
 
 - **Task 1.** A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $`r = 3`$, and ranks from 3 to 6 stay within 0.01 of it (Figure 16a). The reconstruction is therefore insensitive to both the outlier threshold and the rank.
 
-- **Task 2.** The mixing constant and the duct volume trade off against each other (Figure 16b): $`T_{\mathrm{mix}}`$ = 2, 5 and 10 s give $`\Delta V_{\mathrm{pipe}}`$ = 131.9, 127.1 and 122.0 m$`^3`$ and total delays at 4.5 m$`^3`$/s of 31.3, 33.3 and 37.1 s. The delay at the main-blow flow therefore varies by less than 6 s, the two converter groups share one duct model, and the time step of Heat 5 has a negligible effect.
+- **Task 2.** The mixing constant and the duct volume trade off against each other (Figure 16b). Fixing $`T_{\mathrm{mix}}`$ at 2, 5 and 10 s gives $`\Delta V_{\mathrm{pipe}}`$ = 131.9, 127.1 and 122.0 m$`^3`$, so the total delay at 4.5 m$`^3`$/s is 31.3, 33.3 and 37.1 s and varies by less than 6 s. Table 12 adds that the two converter groups share one duct model and that the time step of Heat 5 has a negligible effect.
 
 - **Task 3.** This is the most critical check, because the delay defines the prediction target. We perturb the duct volume by $`\pm`$<!-- -->10% during both training and Smith correction, while the evaluation keeps the calibrated target. Zero-probe accuracy shifts by at most 0.003 for both gases, and corrected CO accuracy likewise stays within 0.003 (Figure 16c).
 

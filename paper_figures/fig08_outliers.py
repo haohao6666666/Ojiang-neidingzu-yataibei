@@ -34,6 +34,6 @@ b.text(wl[sat].mean(), x[sat].max() + 0.07, "saturated", ha="center", va="bottom
 b.plot(wl, d["cand_rec"][k], color=MODEL, lw=1.5, label="RLR")
 b.plot(wl, d["cand_trend"][k], color=GOLD, lw=1.1, ls="--", label="Trend")
 b.set(xlabel="Wavelength (nm)", ylabel=r"log$_{10}$ intensity", xlim=(340, 1025), ylim=(1.95, 5.15), yticks=[3.0, 3.5, 4.0, 4.5, 5.0])
-b.legend(loc="lower right", fontsize=7, ncol=2, handlelength=1.2, columnspacing=0.7, markerscale=2, bbox_to_anchor=(1.03, -0.03))
+b.legend(loc="lower center", fontsize=7, ncol=2, handlelength=1.2, columnspacing=0.7, markerscale=2, bbox_to_anchor=(0.55, -0.02))
 ms.panel_label(b, "(b)", loc="below")
 save(fig, "fig08_outlier_reconstruction")

@@ -31,7 +31,7 @@ ax.annotate("bath event (flame sees it)", xy=(0.6, 0.6), xytext=(28.5, 4), fonts
             va="bottom", arrowprops=dict(arrowstyle="-|>", color=CO, lw=0.6, mutation_scale=6))
 ax.annotate(r"analyzer sees it at $t_{\mathrm{arr}}$", xy=(dv / 5.0, dv), xytext=(1.5, 188), fontsize=7,
             color=MODEL, va="center", arrowprops=dict(arrowstyle="-|>", color=MODEL, lw=0.6, mutation_scale=6))
-ax.set(ylim=(0, 205), ylabel=r"$V(s) - V(t)$ (m³)")
+ax.set(ylim=(0, 205), ylabel=r"$V(\xi) - V(t)$ (m³)")
 ax.set_yticks([0, 50, 100, 150, 200])
 handles, labels = ax.get_legend_handles_labels()
 mixing_key = Patch(facecolor=LOW, alpha=0.45, hatch="////", edgecolor="white", linewidth=0)
@@ -46,6 +46,6 @@ for y, (q, col, lab) in zip((1, 0), flows):
     bx.text(ta + tmix + 1.0, y, fr"$\tau$ = {ta:.1f} + {tmix:.0f} = {ta + tmix:.1f} s", fontsize=7.3, color=col,
             va="center", weight="bold")
 bx.set_yticks([1, 0], [f"{q} m³/s" for q, _, _ in flows], fontsize=7)
-bx.set(ylim=(-0.6, 1.6), xlim=(0, 75), xlabel=r"Time since the bath event, $s - t$ (s)")
+bx.set(ylim=(-0.6, 1.6), xlim=(0, 75), xlabel=r"Time since the bath event, $\xi - t$ (s)")
 bx.grid(False)
 save(fig, "fig06_arrival_time_map")
