@@ -63,14 +63,13 @@ def tag(x, y, text, color):
              bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.5", fc=color, ec="none"))
 
 
-label(40, 500, "Spectrometer", target=(140, 425))
+# Only the two sensors and the duct between them are labelled; the flame, lance and bath are
+# self-evident in the render, so no arrows are needed.
+label(40, 500, "Spectrometer")
 tag(40, 555, "real time", TEAL)
-label(640, 330, "Mouth flame", target=(470, 380))
-label(640, 560, "O$_2$ lance", target=(450, 560))
-label(640, 800, "Molten bath", target=(480, 830))
-label(760, 250, "Flue-gas duct ($\\Delta V_{\\mathrm{pipe}}$)", target=(900, 155))
-label(1010, 470, "Gas analyzer", target=(1150, 560))
-tag(1010, 525, "delayed", SALMON)
+label(760, 250, "Flue-gas duct ($\\Delta V_{\\mathrm{pipe}}$)")
+label(1060, 470, "Gas analyzer")
+tag(1060, 525, "delayed", SALMON)
 
 paths = save(fig, "fig01_dual_modal_schematic")
 fig.savefig(paths[1], dpi=450, bbox_inches="tight", pad_inches=0.01)

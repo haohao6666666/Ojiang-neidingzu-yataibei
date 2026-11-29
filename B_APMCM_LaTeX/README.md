@@ -74,3 +74,11 @@
 - 表格：表 9、10 的 RMSE 注明单位 vol.%，表 3 的表头改为 "Log RMSE on corrupted pixels"；三张两行表头的表补上 booktabs 分组短线（cmidrule），一眼能看出 CO、CO₂、Spike detection 各管哪几列。
 - 目录：章节号从 "1." 改为 "1"，和正文标题一致。
 - 图 15(a)：热图上方直接标出 "median R² = −0.02"，不用回正文就能读出单炉模型无法迁移的结论。
+
+## 第十一轮修改（精简图中的箭头和标注短语）
+
+- 图 1(b)：原来有 6 个标签、5 个箭头。现在只保留正文用到的三处：Spectrometer（real time）、Flue-gas duct（ΔV_pipe）和 Gas analyzer（delayed），都直接贴在对象旁边，不用箭头。火焰、氧枪和熔池从画面上就能认出来，不再标注。
+- 图 6：删去两条长箭头和说明短语（"bath event (flame sees it)"、"analyzer sees it at t_arr"）；原点的星号和到达点已由横轴标题与第 4 节正文说明。
+- 图 7(c)：K 767 nm 和 Na 589 nm 两个标签直接放在对应谱线上方，不再用箭头。
+- 图 15：(b) 去掉向下的箭头、图例里的 off-scale 条目和 "0.59" 引线，"−1.04 (off-scale)" 两行居中放在 120 s 高亮带内，"0.908" 直接标在点的上方；(c) Na、K 峰的标签贴在峰旁，不再用引线。
+- 图 12、16 只有一两条很短的引线，信息必要，保留。

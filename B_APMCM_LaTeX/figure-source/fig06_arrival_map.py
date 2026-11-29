@@ -27,10 +27,6 @@ for q, col, lab in flows:
     ax.plot([dv / q] * 2, [0, dv], color=col, lw=0.8, ls=":")
     ax.plot(dv / q, dv, "o", ms=5.5, color=col, mec="white", mew=0.8, zorder=6)
 ax.plot(0, 0, marker="*", ms=12, color=CO, mec="white", mew=0.5, zorder=7, clip_on=False)
-ax.annotate("bath event (flame sees it)", xy=(0.6, 0.6), xytext=(28.5, 4), fontsize=7, color=CO,
-            va="bottom", arrowprops=dict(arrowstyle="-|>", color=CO, lw=0.6, mutation_scale=6))
-ax.annotate(r"analyzer sees it at $t_{\mathrm{arr}}$", xy=(dv / 5.0, dv), xytext=(1.5, 188), fontsize=7,
-            color=MODEL, va="center", arrowprops=dict(arrowstyle="-|>", color=MODEL, lw=0.6, mutation_scale=6))
 ax.set(ylim=(0, 205), ylabel=r"$V(\xi) - V(t)$ (m³)")
 ax.set_yticks([0, 50, 100, 150, 200])
 handles, labels = ax.get_legend_handles_labels()

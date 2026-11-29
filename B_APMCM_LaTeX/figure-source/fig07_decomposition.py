@@ -33,9 +33,8 @@ for ax, M, tag in zip(axs, (X, L, S), tags):
 axs[0].set_ylabel("Wavelength (nm)")
 
 for wv, name in ((767, "K 767 nm"), (589, "Na 589 nm")):
-    axs[2].annotate(name, xy=(t[-1] * 0.98, wv), xytext=(t[-1] * 0.42, wv + 75), fontsize=7, color="#8E3F38",
-                    ha="center", arrowprops=dict(arrowstyle="-|>", color="#8E3F38", lw=0.6, mutation_scale=6),
-                    bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8))
+    axs[2].text(t[-1] * 0.5, wv + 14, name, fontsize=7, color="#8E3F38", ha="center", va="bottom",
+                bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8))
 
 for cax, mappable, label in ((caxes[0], im, r"log$_{10}$ intensity"), (caxes[1], im_s, r"Sparse residual (log$_{10}$)")):
     cb = fig.colorbar(mappable, cax=cax, ticks=[3.0, 3.5, 4.0] if mappable is im else [-0.08, -0.04, 0, 0.04, 0.08])

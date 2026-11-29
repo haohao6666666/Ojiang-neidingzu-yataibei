@@ -59,15 +59,10 @@ for col, key, mk in ((CO, "CO_Mean_R2", "o"), (CO2, "CO2_Mean_R2", "s")):
     b.plot(x, lag, mk + "--", color=col, lw=0.9, ms=3.4, mfc="white", mec=col, alpha=0.85)
 co2_lag120 = summ.loc[naive[1], "CO2_Mean_R2"]
 axis_floor = -0.25
-offscale_label = f"−{abs(co2_lag120):.2f} " + r"(CO$_2$, off-scale)"
-b.annotate("", xy=(1, axis_floor), xytext=(1, axis_floor + 0.18),
-           arrowprops=dict(arrowstyle="-|>", color=CO2, linewidth=1, mutation_scale=9,
-                           shrinkA=0, shrinkB=0), annotation_clip=False)
+offscale_label = f"−{abs(co2_lag120):.2f} (off-scale)"
+b.text(1, axis_floor + 0.03, offscale_label.replace(" (", "\n("), fontsize=6.3, color=CO2, va="bottom", ha="center", linespacing=1.0)
 co120, lag120 = summ.loc[modes[1], "CO_Mean_R2"], summ.loc[naive[1], "CO_Mean_R2"]
-b.annotate(f"{co120:.3f}", xy=(1, co120), xytext=(1.3, 1.02), fontsize=7, color=CO, weight="bold",
-           arrowprops=dict(arrowstyle="-", color=CO, lw=0.5))
-b.annotate(f"{lag120:.2f}", xy=(1, lag120), xytext=(1.35, 0.50), fontsize=7, color=CO,
-           arrowprops=dict(arrowstyle="-", color=CO, lw=0.5))
+b.text(1, co120 + 0.05, f"{co120:.3f}", fontsize=7, color=CO, weight="bold", ha="center", va="bottom")
 b.set_yticks([axis_floor, 0, 0.25, 0.5, 0.75, 1.0])
 b.set_xticks(x, ["None", "120", "60", "30", "15", "Cont."], fontsize=7.2)
 b.set(ylim=(axis_floor, 1.42), ylabel=r"Mean LOHO R²", xlim=(-0.35, 5.35))
@@ -82,8 +77,8 @@ gas_keys = [
 ]
 offscale_key = Line2D([], [], marker=r"$\downarrow$", linestyle="none", markersize=7,
                       color=CO2, label=offscale_label)
-b.legend(handles=[*method_keys, *gas_keys, offscale_key], loc="upper center",
-         ncol=3, fontsize=6.3, handlelength=1.5, columnspacing=0.8, labelspacing=0.25, borderpad=0.3)
+b.legend(handles=[*method_keys, *gas_keys], loc="upper center",
+         ncol=2, fontsize=6.3, handlelength=1.5, columnspacing=0.8, labelspacing=0.25, borderpad=0.3)
 
 # (c) PLS VIP by wavelength
 wl = vip["Wavelength_nm"].to_numpy()
@@ -92,8 +87,7 @@ c.axhline(1.0, color=GREY, ls="--", lw=0.8)
 c.plot(wl, vip["CO2_VIP"], color=CO2, lw=1.1, label=r"CO$_2$")
 c.plot(wl, vip["CO_VIP"], color=CO, lw=1.1, label="CO")
 for wv, name, xt in ((589.3, "Na 589 nm", 430), (766.5, "K 767 nm", 830)):
-    c.annotate(name, xy=(wv, 2.42 if wv > 700 else 2.30), xytext=(xt, 2.78), fontsize=6.8, color="#8E3F38",
-               ha="left", arrowprops=dict(arrowstyle="-", color="#8E3F38", lw=0.5))
+    c.text(wv + 6, 2.45 if wv > 700 else 2.32, name, fontsize=6.8, color="#8E3F38", ha="left", va="center")
 c.set(xlim=(380, 1010), ylim=(0, 3.0), xlabel="Wavelength (nm)", ylabel="PLS VIP score")
 c.legend(loc="center right", fontsize=6.8, handlelength=1.4, bbox_to_anchor=(1.0, 0.62))
 ms.panel_label(c, "(c)", loc="below")
