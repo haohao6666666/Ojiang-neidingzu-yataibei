@@ -67,7 +67,7 @@ GREY = "#9A9AA8"
 G6B = LAVENDER
 G6C = INDIGO
 GROUP_COLOR = {"6B": G6B, "6C": G6C}
-STAGE_TINT = ["#DCDCEC", "#F3E3D6", "#E3E3EC", "#EBDDE4"]
+STAGE_TINT = ["#D3D7EF", "#F4E0CC", "#E9E9EE", "#EED3DF"]
 STAGE_NAME = ["I", "II", "III", "IV"]
 
 # Euler heat-map ramp: indigo -> lavender -> pink -> peach -> cream (monotone in lightness)

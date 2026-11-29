@@ -10,19 +10,15 @@ d = load("fig14_loho_series.npz")
 fig, axs = ms.subplots(5, 2, frac=1.0, aspect=1.02, sharex=True, sharey=True, gridspec_kw={"hspace": 0.02, "wspace": 0.02})
 for k, ax in zip(range(1, 11), axs.flat):
     t = d[f"t_{k}"] / 60
-    if k == 1:
+    if k in (1, 3):   # low-coverage heats discussed in Section 7.3.2
         ax.set_facecolor("#F3E6DC")
+        ax.text(0.98, 0.93, "low coverage", transform=ax.transAxes, ha="right", va="top", fontsize=6.8,
+                color="#9A4A2E", style="italic")
     for key, col in (("co", CO), ("co2", CO2)):
         z, h, y = d[f"z_{key}_{k}"], d[f"zhw_{key}_{k}"], d[f"y_{key}_{k}"]
         ax.fill_between(t, np.clip(z - h, 0, None), z + h, color=col, alpha=0.16, lw=0)
         ax.plot(t, y, color=col, lw=1.1)
         ax.plot(t, z, color=col, lw=0.9, ls=(0, (3, 1.6)), alpha=0.95)
-        for series, marker_color in ((y, col), (z, ax.get_facecolor())):
-            valid = np.flatnonzero(np.isfinite(t) & np.isfinite(series))
-            if valid.size:
-                last = valid[-1]
-                ax.plot(t[last], series[last], marker="o", ms=2.7, linestyle="none",
-                        mfc=marker_color, mec=col, mew=0.65, zorder=4)
     ax.text(0.02, 0.93, f"Heat {k}", transform=ax.transAxes, ha="left", va="top", fontsize=7.5, color="#1F2A78")
     ax.set_xlim(0, 13.2)
     ax.set_ylim(-2, 95)
