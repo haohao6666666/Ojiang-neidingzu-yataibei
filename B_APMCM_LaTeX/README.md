@@ -142,3 +142,17 @@
   - 摘要和目录各一页；正文和参考文献为 Page 1–25，第 25 页底部留白 4.89 cm；全文收尾于 Page 40 of 40。
   - 0 overfull、0 undefined、无 `??`、无中文字符。
 - 提交版 PDF：`B_APMCM_LaTeX/Bapmcm26307743.pdf`。
+
+## 第十六轮（正文英文语言精修）
+
+- 逻辑与中式表达 4 处：
+  - 假设 1 的 Justification 改为 "advective transport"。
+  - 3.3 节末句改为说明 24 s 窗口如何在去拍频与时间分辨率之间取舍。
+  - "grow with opposite timing"。
+  - "outside the training domain"（2 处）；"prediction-interval exceedances"。
+- 用词升级：
+  - observe、wears rapidly、"The problem poses four requirements"、"expressed in oxygen units (Section 4)"、"three fundamentals"、删去 "Here,"、"match the original identically"、"appears in"。
+  - 10% 遮挡测试统一用 mask/masking/masked（含表 4 标题），rebuilt 改为 reconstructed，"confirms that cross-wavelength correlation governs completion accuracy"。
+  - "introduces a finite chemical lag"、"consolidates"、"sets the required prediction lead time"、"Figures 15a and 15c quantify …"、"These limitations point directly to three extensions"、"with minimal recalibration"。
+- 平行结构：第 4 节列表 "Both tasks" 首字母大写；正文 27 处三项及以上并列补齐牛津逗号。
+- 核验：XeLaTeX 编译 3 遍；摘要和目录各一页；正文和参考文献为 Page 1–25（第 25 页留白 4.89 cm）；全文 Page 40 of 40；0 overfull、0 undefined、无 `??`；未出现所列 AI 套话。
