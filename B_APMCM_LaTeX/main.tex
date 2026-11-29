@@ -53,7 +53,7 @@
 \makeatletter\@secpenalty=0\makeatother
 \flushbottom
 \newif\ifpaperappendix
-\paperappendixfalse
+\paperappendixtrue
 \tihao{B}
 \input{team-number}
 \begin{document}
@@ -80,6 +80,7 @@
 \ifpaperappendix
   \clearpage
   \appendix
+  \addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
   \titleformat{\section}{\normalfont\Large\bfseries}{\appendixname~\thesection}{0.8em}{}
   \input{sections/appendix}
 \fi

@@ -35,7 +35,7 @@ def to_grid(raw):
 
 
 def baseline_detect(X, miss, nsig_frame=5.0, nsig_pix=4.0):
-    """P0 detector: frame-level Hampel on log total intensity + pixel spikes in both directions."""
+    """Baseline detector: frame-level Hampel on log total intensity + pixel spikes in both directions."""
     I = np.exp(np.where(miss, np.nan, X))
     T = np.log(np.nansum(I, axis=1))
     bad_frame = hampel_mask(T, 15, nsig_frame)

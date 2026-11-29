@@ -1,13 +1,12 @@
-"""
-自动化科学一致性与零泄漏红队防御审计模块（v4 升级版）：
-执行 6 项单元测试级严格数学断言并导出 `verification_audit_report.csv`：
-  1. 有限性、物理非负性、右删失饱和下界 (I_rec >= 65530) 与对数 3D 样条零负下冲检查
-  2. 烟气浓度时间积分闭合一致性检查
-  3. 变流量平推流到达时钟 a(t) 严格单调无时钟折叠检查（Time-Folding = 0.000%）
-  4. [P0-3 强化审计] 含噪合成数据 + 盲猜远距初值 (50 m³ / 205 m³) 已知输运体积 (ΔV_true = 135 m³) 回收检验
-  5. 篡改未来数据零泄漏因果测试（含 Q1 折内模态基单帧投影，断言 t <= t0 逐比特绝对差 == 0.000000e+00）
-  6. [P0-6 新增审计] 外层测试炉跨炉超参数/模态基零泄漏断言：极端篡改测试炉全部真值烟气与光谱，
-     断言训练侧标定的折内时延 ΔV_pipe^{(-i)}、Q1 模态基 (μ^{(-i)}, V_r^{(-i)}) 与耗氧标度绝对差 == 0.000000e+00！
+"""Consistency, synthetic delay recovery, and leakage checks for Tasks 1-3.
+
+Exports `verification_audit_report.csv` covering six automated assertions:
+  1. Finiteness, non-negativity, saturation lower bound (I >= 65530), and zero 3D undershoot
+  2. Integral closure of cumulative off-gas emissions
+  3. Strict monotonicity of the variable-flow arrival-time map
+  4. Synthetic recovery of known duct volume (dV_true = 135.0 m3) from distant starting points
+  5. Future-frame tampering causality check (bit-exact invariance for t <= t_cut)
+  6. Cross-heat isolation check (training artifacts invariant under test-heat corruption)
 """
 from __future__ import annotations
 
@@ -36,7 +35,7 @@ def run_scientific_audit(
     rows = []
     rng = np.random.default_rng(SEED)
 
-    # Audit 1: 全量有限性、非负性、右删失饱和下界 (I >= 65530) 与 3D 对数样条零负下冲断言
+    # Check 1: finiteness, non-negativity, saturation lower bound, and 3D spline positivity
     min_spec = min(float(r.spec_clean.min()) for r in q1_res)
     min_sat = min(float(r.spec_clean[r.sat_mask].min()) for r in q1_res if r.sat_mask.any())
     all_finite = all(np.isfinite(r.spec_clean).all() for r in q1_res) and all(
@@ -67,7 +66,7 @@ def run_scientific_audit(
         "Metric": f"finite={all_finite}, min_sat={min_sat:.1f}, 3d_neg={undershoot_3d}, min_dO2={min_do2:.2e}",
     })
 
-    # Audit 2: 浓度积分闭合一致性检查
+    # Check 2: trapezoidal integral closure for cumulative gas emissions
     max_int_err = 0.0
     for r in q2_sum.recons:
         e_check = float(np.trapezoid(r.co_cont, r.time_s))
@@ -78,7 +77,7 @@ def run_scientific_audit(
         "Metric": f"max_endpoint_closure_diff={max_int_err:.2e} volpct*s",
     })
 
-    # Audit 3: 变流量到达时钟 a(t) 严格单调无折叠检查（使用一致微扰单调坐标 o2_u）
+    # Check 3: strict monotonicity of variable-flow arrival-time map
     pg = q2_sum.pfr_global
     min_da = np.inf
     fold_count = 0
@@ -95,7 +94,7 @@ def run_scientific_audit(
         "Metric": f"folded_steps={fold_count}, min_da_step={min_da:.4e} s",
     })
 
-    # Audit 4: [P0-3 强化版] 含观测噪声 + 盲猜远距偏置初值 (45 m³ / 210 m³) 的合成平推流置换体积 (True=135.0 m³) 全局回收检验
+    # Check 4: synthetic recovery of dV_true = 135.0 m3 under noise from blind starting points
     v_true = 135.0
     synth_recons: List[Q2HeatRecon] = []
     for r in q2_sum.recons[:6]:
@@ -108,7 +107,7 @@ def run_scientific_audit(
         u = 35.0 * gate_on * (0.15 + 0.85 * sig_m) * sig_e
         a = float(np.exp(-dt / 5.0))
         cox_clean = lfilter([1.0 - a], [1.0, -a], u)
-        # 在有烟气段施加零均值高斯测量噪声（避免在全零点火前基线上做单侧正截断引入虚假 DC 偏置）
+        # Apply zero-mean measurement noise during active gas flow; small floor before arrival
         noise_scale = np.where(cox_clean > 1.0, 0.8, 0.02)
         cox_noisy = np.clip(cox_clean + rng.normal(0.0, 1.0, size=len(t)) * noise_scale, 0.0, None)
         synth_recons.append(Q2HeatRecon(
@@ -131,11 +130,11 @@ def run_scientific_audit(
         "Metric": f"recovered_dV={rec_fit.v_pipe_m3:.2f} m3 from starts [45, 210] (abs_err={rec_err:.2f} m3)",
     })
 
-    # Audit 5: 篡改未来帧零泄漏因果断言（含 Q1 折内光谱基在线单帧投影！）
+    # Check 5: future-frame tampering causality check across H01, H05 (1 s), and H06
     max_feat_diff = 0.0
     max_ksrc_diff = 0
     max_pred_diff = 0.0
-    for idx in (0, 4, 5):  # 覆盖新版 H01、H05(1s) 与高饱和 H06
+    for idx in (0, 4, 5):
         tr_idx = [j for j in range(10) if j != idx]
         q1_basis_fold = extract_fold_q1_spectral_basis(q1_res, heats, tr_idx, n_modes=Q1_CFG.q3_modal_rank)
         o2_scale_fold = float(np.mean([q2_sum.recons[j].o2_cont[-1] for j in tr_idx]))
@@ -193,7 +192,7 @@ def run_scientific_audit(
         "Metric": f"max_feat_diff={max_feat_diff:.6e}, max_ksrc_diff={max_ksrc_diff}, max_pred_diff={max_pred_diff:.6e}",
     })
 
-    # Audit 6: [P0-6 新增] 跨炉测试集零渗透断言：将测试炉 H01 整炉替换为随机乱码，验证折内训练标定的 Q1 基与 PFR 时延逐位不变！
+    # Check 6: cross-heat fold isolation under complete corruption of held-out Heat 1
     tr_1_9 = list(range(1, 10))
     mu_orig, vr_orig = extract_fold_q1_spectral_basis(q1_res, heats, tr_1_9)
     fd_orig = fit_pfr_kinetics(q2_sum.recons, tr_1_9, "LeakCheck_Orig")
@@ -223,5 +222,5 @@ def run_scientific_audit(
     df_audit = pd.DataFrame(rows)
     df_audit.to_csv(TABLE_DIR / "verification_audit_report.csv", index=False)
     for _, r in df_audit.iterrows():
-        assert r["Status"] == "PASS", f"Scientific audit failed: {r.to_dict()}"
+        assert r["Status"] == "PASS", f"Verification check failed: {r.to_dict()}"
     return df_audit

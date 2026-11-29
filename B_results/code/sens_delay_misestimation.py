@@ -1,6 +1,6 @@
-"""Sensitivity of Problem 3 to a misestimated plug-flow volume dV_pipe (x0.9, x1.0, x1.1).
-The system trains and corrects with the perturbed delay; the test heat is always scored against
-targets built with the calibrated (true) delay. Runs inside a throw-away worktree of commit 416495a."""
+"""Sensitivity of Task 3 accuracy to a +/-10% perturbation in plug-flow volume dV_pipe.
+The model trains and updates bias with the perturbed delay, while evaluation scores
+against targets constructed from the calibrated delay."""
 import dataclasses, shutil, sys, time
 from pathlib import Path
 CODE = Path(sys.argv[1]); OUT = Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)

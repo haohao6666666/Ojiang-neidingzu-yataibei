@@ -18,8 +18,7 @@ XLSB = os.path.join(RAW, "xlsb")
 CSV = os.path.join(RAW, "csv")
 os.makedirs(CSV, exist_ok=True)
 
-# 1) extract attachments 2-10 from the official archive (skipped if all ten .xlsb files are already present,
-#    e.g. in the GitHub copy, which ships the ten .xlsb files and not Data.7z)
+# 1) extract attachments 2-10 from the archive if the ten .xlsb files are not already present
 os.makedirs(XLSB, exist_ok=True)
 if len(glob.glob(os.path.join(XLSB, "*.xlsb"))) < 10:
     tmp = os.path.join(RAW, "_extract")

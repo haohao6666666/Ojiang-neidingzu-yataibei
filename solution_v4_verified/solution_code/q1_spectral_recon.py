@@ -1,15 +1,4 @@
-"""
-第 1 题模块（v4 红队审计全量修正版）：
-彻底修复红队指出的全部第 1 题缺陷：
-  1. [P0-1 修复] 全流程（含 Savitzky-Golay 保峰滤波、长窗趋势提取与二元三次样条曲面 RectBivariateSpline）
-     严格在对数辐射强度域 Y(t, λ) = ln(1 + I(t, λ)) 内建模与插值，求值时通过 expm1 映射回线性强度域，
-     从数学上根除高梯度闪爆边缘的 Gibbs/Runge 负下冲与 3D 曲面“黑洞深坑”。
-  2. [P0-2 修复] 含 CCD 饱和像素的高辐射帧属于右删失观测（Censored Highs）而非炉口遮挡暗帧，绝不整帧抹除未饱和侧翼；
-     同时在平滑后严格施加右删失物理下界投影 I_rec(m_sat) >= 65530 counts，确保诊断图与正文数学约束 100% 自洽。
-  3. [P1-2 修复] 合成异常注入检测器剥离帧级火焰闪烁共模分量，精准靶向局部时空稀疏毛刺，显著超越一维 Hampel 基线。
-  4. [P0-6 衔接接口] 提供 `extract_fold_q1_spectral_basis` 接口，仅利用训练折炉次的 Q1 连续光谱曲面提取低秩模态基，
-     供第 3 题在线单帧右删失投影调用，实现 Q1 → Q3 的严格无泄漏模型递进。
-"""
+"""Censoring-aware low-rank spectral cleaning, log-spline surfaces, and cross-heat basis extraction."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,17 +23,17 @@ class Q1Result:
     heat_id: int
     heat_no: str
     converter: str
-    spec_clean: np.ndarray           # (T, L) 物理保真重构光谱（严格满足饱和点 I >= 65530）
-    spec_trend: np.ndarray           # (T, L) 对数域平滑后映射回线性域的连续趋势曲面
-    surface_log: RectBivariateSpline # 对数强度域连续二元三次样条曲面 Y(t, λ) = ln(1 + I(t, λ))
-    anom_mask: np.ndarray            # (T, L) 异常与饱和总掩膜
-    sat_mask: np.ndarray             # (T, L) 16-bit CCD 右删失饱和掩膜
-    low_rank_log: np.ndarray         # (T, L) 对数域低秩分量 L
-    sparse_log: np.ndarray           # (T, L) 对数域稀疏残差分量 S = Y_obs - L
+    spec_clean: np.ndarray           # (T, L) reconstructed spectra with saturation lower bound
+    spec_trend: np.ndarray           # (T, L) smoothed trend surface mapped back to intensity
+    surface_log: RectBivariateSpline # log-intensity bivariate cubic spline Y(t, lambda) = ln(1 + I)
+    anom_mask: np.ndarray            # (T, L) combined outlier and saturation mask
+    sat_mask: np.ndarray             # (T, L) 16-bit CCD saturation mask
+    low_rank_log: np.ndarray         # (T, L) low-rank log component L
+    sparse_log: np.ndarray           # (T, L) sparse residual component S = Y_obs - L
     metrics: Dict[str, float]
 
     def eval_intensity_surface(self, t_s: np.ndarray, wl_nm: np.ndarray) -> np.ndarray:
-        """在任意连续时空网格 (t, λ) 上无负冲激求值连续辐射强度 I(t, λ) >= 0。"""
+        """Evaluate continuous non-negative intensity I(t, lambda) >= 0 on any grid."""
         y_eval = np.maximum(self.surface_log(t_s, wl_nm), 0.0)
         return np.expm1(np.clip(y_eval, 0.0, 12.0))
 
@@ -59,7 +48,7 @@ def _randomized_soft_svd(yc: np.ndarray, rank: int, shrink: float, rng: np.rando
 
 
 def _whittaker_2d(y: np.ndarray, lam_t: float = 10.0, lam_w: float = 1.0) -> np.ndarray:
-    """2D Whittaker 离散惩罚样条（用作留出基准对照）。"""
+    """2D Whittaker discrete penalized smoother used as a hold-out baseline."""
     def _solve_1d(mat: np.ndarray, lam: float) -> np.ndarray:
         n = mat.shape[0]
         d = diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(n - 2, n))
@@ -73,17 +62,12 @@ def reconstruct_single_spectrum(
     extra_mask: np.ndarray | None = None,
     rank: int | None = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, Dict[str, float]]:
-    """
-    执行四阶段对数域物理保真光谱异常检测与右删失低秩重构：
-      1) 右删失饱和识别 (I >= 65530) + 时空联合孤立毛刺（保护 Na/K 双线）+ 纯遮挡瞬态暗帧检测（排除饱和高能帧）
-      2) 对数域带右删失不等式约束 (Y >= ln(1 + 65530)) 的随机化软收缩低秩 SVD 补全
-      3) 严格在对数域内执行可分离保峰 Savitzky-Golay 滤波，并再次投影回右删失可行集，彻底消除线性域负冲激与削顶回落
-    """
+    """Log-domain outlier screening, right-censored low-rank SVD completion, and Savitzky-Golay smoothing."""
     r_use = Q1_CFG.svd_rank if rank is None else rank
     s_raw = spec.astype(np.float64, copy=True)
     n_t, n_l = s_raw.shape
 
-    # Stage 1: 分级物理异常检测
+    # Stage 1: outlier and saturation masking
     m_sat = s_raw >= PHYSICS.adc_saturation
     has_sat_frame = m_sat.any(axis=1)
 
@@ -102,7 +86,7 @@ def reconstruct_single_spectrum(
         & (~m_sat)
     )
 
-    # 仅将非饱和的瞬态烟尘遮挡/断光帧判为整帧缺失，绝不误删高辐射饱和帧的未饱和连续侧翼！
+    # Flag only unsaturated dark occlusion frames so saturated bright frames keep their valid wings
     vis_band = (wavelengths >= 500.0) & (wavelengths <= 900.0)
     frame_log_e = np.log1p(np.maximum(np.median(s_raw[:, vis_band], axis=1), 0.0))
     frame_res = frame_log_e - median_filter(frame_log_e, size=Q1_CFG.frame_med_win, mode="nearest")
@@ -122,7 +106,7 @@ def reconstruct_single_spectrum(
     m_replace = m_spike | m_frame | (extra_mask if extra_mask is not None else False)
     m_anom = m_sat | m_replace
 
-    # Stage 2: 初值填充 + 对数域右删失约束低秩 SVD 补全 (Right-Censored Soft-Impute)
+    # Stage 2: initialization and right-censored low-rank SVD completion in log intensity
     x_init = s_raw.copy()
     x_init[m_spike] = med_t[m_spike]
     if extra_mask is not None:
@@ -141,7 +125,7 @@ def reconstruct_single_spectrum(
 
     y_lr = y_cur.copy()
     for _ in range(Q1_CFG.svd_iters):
-        # 双中心化对数辐射模型 Y(t,λ) = α_t + β_λ + U_r Σ_r V_r^T：精准捕获逐帧火焰闪烁共模并保护谱形
+        # Doubly centered log-intensity model absorbs per-frame brightness flicker while preserving shape
         row_mu = y_cur.mean(axis=1, keepdims=True)
         col_mu = y_cur.mean(axis=0, keepdims=True)
         grand_mu = float(y_cur.mean())
@@ -161,15 +145,14 @@ def reconstruct_single_spectrum(
 
     sparse_log = y_obs - y_lr
 
-    # Stage 3: 严格在对数域执行波长维保峰 Savitzky-Golay 平滑 + 保护动态脉冲的轻度时间去噪
-    # [P0-2 视觉精修] 含右删失饱和的瞬态爆闪帧仅沿波长维平滑，绝不与相邻暗帧时间平均，确保未饱和侧翼与饱和拱顶无缝连续！
+    # Stage 3: wavelength-axis Savitzky-Golay smoothing and light temporal smoothing on non-flash frames
     y_wl_sm = savgol_filter(y_cur, Q1_CFG.sg_wl_win, Q1_CFG.sg_wl_poly, axis=1)
     y_smooth = y_wl_sm.copy()
     if n_t >= 3:
-        # 对非爆闪帧做轻度三点加权时间平滑 [0.10, 0.80, 0.10]（保留真实闪烁动态且消除 Jensen 对数均值偏移）
+        # Mild 3-point temporal smoothing [0.10, 0.80, 0.10] on non-flash frames
         y_t_light = y_wl_sm.copy()
         y_t_light[1:-1] = 0.10 * y_wl_sm[:-2] + 0.80 * y_wl_sm[1:-1] + 0.10 * y_wl_sm[2:]
-        # 仅在相邻帧亮度变化温和（非瞬态爆闪跃迁）且无饱和像素的帧应用轻度时间平滑
+        # Restrict temporal smoothing to unsaturated frames with moderate frame-to-frame brightness change
         jump_frame = np.abs(np.diff(frame_log_e, prepend=frame_log_e[0])) > 0.35
         jump_frame |= np.abs(np.diff(frame_log_e, append=frame_log_e[-1])) > 0.35
         smooth_ok = (~has_sat_frame) & (~jump_frame)
@@ -182,7 +165,7 @@ def reconstruct_single_spectrum(
     if m_sat.any():
         x_clean[m_sat] = np.maximum(x_clean[m_sat], PHYSICS.adc_saturation)
 
-    # K I 766.5 / 769.9 nm 双线峰谷比保真度
+    # K I 766.5 / 769.9 nm doublet peak-to-valley retention
     k1 = int(np.argmin(np.abs(wavelengths - 766.4)))
     kv = int(np.argmin(np.abs(wavelengths - 768.2)))
     k2 = int(np.argmin(np.abs(wavelengths - 769.7)))
@@ -210,12 +193,7 @@ def extract_fold_q1_spectral_basis(
     train_indices: List[int],
     n_modes: int | None = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    [Q1 → Q3 严格无泄漏模型递进接口]：
-    仅使用外层交叉验证训练炉次 `train_indices` 在第 1 题重构得到的连续光滑光谱模型 `spec_clean`，
-    重采样至公共波长网格并在帧中心化对数辐射域提取前 r 个正交光谱特征模态基 (mu_shape, V_r)。
-    供测试炉在线逐帧执行带饱和下界约束的子空间投影恢复与模态得分提取（零跨炉泄漏、零未来帧依赖）。
-    """
+    """Extract an orthogonal cross-heat spectral basis (mu_shape, V_r) using only training heats."""
     r_modes = Q1_CFG.q3_modal_rank if n_modes is None else n_modes
     common_wl = np.linspace(PHYSICS.common_wl_min, PHYSICS.common_wl_max, PHYSICS.common_wl_points)
     blocks = []
@@ -229,14 +207,14 @@ def extract_fold_q1_spectral_basis(
         w_hi = (common_wl - h.wavelengths[idx_lo]) / (h.wavelengths[idx_hi] - h.wavelengths[idx_lo])
         s_grid = s_net[:, idx_lo] * (1.0 - w_hi[None, :]) + s_net[:, idx_hi] * w_hi[None, :]
         y_grid = np.log1p(s_grid)
-        # 扣除当前帧平均对数亮度，提取跨炉域不变的光谱温度斜率与原子谱线模态
+        # Center each frame in log intensity to isolate spectral shape and emission lines
         y_shape = y_grid - y_grid.mean(axis=1, keepdims=True)
         blocks.append(y_shape)
 
     mat_tr = np.vstack(blocks)
     mu_shape = mat_tr.mean(axis=0)
     _, _, vt = np.linalg.svd(mat_tr - mu_shape[None, :], full_matrices=False)
-    # 固定每个模态向量的符号方向以确保跨折可解释性一致
+    # Fix loading signs deterministically across folds
     v_r = vt[:r_modes, :].T.copy()
     for m in range(r_modes):
         if v_r[np.argmax(np.abs(v_r[:, m])), m] < 0:
@@ -245,9 +223,9 @@ def extract_fold_q1_spectral_basis(
 
 
 def _detect_spatiotemporal_lowrank_spikes(s_in: np.ndarray) -> np.ndarray:
-    """剥离帧级火焰闪烁共模分量后的时空-低秩联合单像素毛刺检测器（校准后高精确率与高召回率兼备）。"""
+    """Joint spatial-temporal spike detector after removing per-frame brightness flicker."""
     y = np.log1p(np.maximum(s_in.astype(np.float64), 0.0))
-    # 先移除帧级亮度脉动共模，避免把正常转炉火焰湍流闪烁误报为传感器尖峰
+    # Remove frame-level median brightness before spike screening
     y_wl_med = median_filter(y, size=(1, 7), mode="nearest")
     r_wl = y - y_wl_med
     sig_wl = 1.4826 * np.median(np.abs(r_wl), axis=1, keepdims=True) + 0.015
@@ -260,31 +238,31 @@ def _detect_spatiotemporal_lowrank_spikes(s_in: np.ndarray) -> np.ndarray:
 
 
 def _benchmark_methods_and_injection(heats: List[HeatDataset], results: List[Q1Result]) -> None:
-    """多方法 5% 像素留出重构对比 + 合成异常注入 Precision/Recall/F1 验证实验。"""
+    """Run 5% pixel hold-out comparison and synthetic spike-injection benchmark."""
     comp_rows = []
     inj_rows = []
     rng = np.random.default_rng(SEED)
 
-    for idx in (2, 7):  # 代表性 6B (H03) 与 6C (H08)
+    for idx in (2, 7):  # representative 6B (H03) and 6C (H08)
         h, res = heats[idx], results[idx]
         y_true = np.log1p(np.maximum(h.spectrum.astype(np.float64), 0.0))
         clean = ~res.anom_mask
         hide = clean & (rng.random(y_true.shape) < Q1_CFG.masked_cv_frac)
 
-        # 1) 时间线性插值基线
+        # 1) temporal linear interpolation
         y_lin = y_true.copy()
         for j in range(y_true.shape[1]):
             obs_j = clean[:, j] & (~hide[:, j])
             if obs_j.sum() > 2:
                 y_lin[:, j] = np.interp(np.arange(y_true.shape[0]), np.where(obs_j)[0], y_true[obs_j, j])
 
-        # 2) Savitzky-Golay 基线
+        # 2) Savitzky-Golay baseline
         y_sg = savgol_filter(y_lin, 11, 2, axis=0)
 
-        # 3) 2D Whittaker 平滑样条基线
+        # 3) 2D Whittaker smoother
         y_whit = _whittaker_2d(y_lin, lam_t=10.0, lam_w=1.0)
 
-        # 4) 本文方法：对数域右删失约束软收缩低秩 SVD 补全
+        # 4) right-censored low-rank SVD
         s_our, _, _, _, _, _, _ = reconstruct_single_spectrum(h.spectrum, h.wavelengths, extra_mask=hide)
         y_our = np.log1p(np.maximum(s_our, 0.0))
 
@@ -299,7 +277,7 @@ def _benchmark_methods_and_injection(heats: List[HeatDataset], results: List[Q1R
             rel_err = float(np.mean(np.abs(np.expm1(yp[hide]) - np.expm1(y_true[hide])) / (np.expm1(y_true[hide]) + 1.0)))
             comp_rows.append({"Heat": f"H{h.heat_id:02d}", "Method": name, "Holdout_RMSE_log": rmse_log, "Rel_Error": rel_err})
 
-        # 合成异常注入实验：在含真实火焰湍流的干净光谱上随机注入 1% 单像素脉冲毛刺 (6–10σ)
+        # Synthetic injection test: add 1% random pixel spikes (6-10 sigma)
         base_s = res.spec_clean.copy()
         y_base = np.log1p(np.maximum(base_s, 0.0))
         sig_local = 1.4826 * np.median(np.abs(y_base - median_filter(y_base, size=(5, 5), mode="nearest")), axis=0) + 0.035
@@ -308,13 +286,13 @@ def _benchmark_methods_and_injection(heats: List[HeatDataset], results: List[Q1R
         y_inj = np.clip(y_base + spk * amp, 0.0, 10.9)
         s_inj = np.expm1(y_inj)
 
-        # 基线：纯时间维 1D Hampel 滤波器（易把剧烈火焰闪烁误判为异常尖峰）
+        # Baseline: 1D temporal Hampel filter
         med_t = median_filter(y_inj, size=(5, 1), mode="nearest")
         rt = np.abs(y_inj - med_t)
         mt = 1.4826 * np.median(rt, axis=0, keepdims=True) + 0.015
         pred_hampel = rt > 4.5 * mt
 
-        # 本文方法：去共模闪烁时空联合脉冲检测器
+        # Joint spatial-temporal detector after flicker removal
         pred_ours = _detect_spatiotemporal_lowrank_spikes(s_inj)
 
         for mname, pred in [
@@ -341,13 +319,13 @@ def run_question1(heats: List[HeatDataset], make_plots: bool = True) -> List[Q1R
         spec_clean, y_smooth, anom_mask, sat_mask, y_lr, sparse_log, stats = reconstruct_single_spectrum(
             h.spectrum, h.wavelengths
         )
-        # 严格在对数强度域提取平滑趋势曲面并构造二元三次样条 Y(t, λ) = ln(1 + I)，彻底杜绝线性样条负下冲黑洞！
+        # Fit bivariate cubic spline in log intensity Y(t, lambda) = ln(1 + I)
         w_trend = max(11, int(round(15.0 / h.dt)) | 1)
         y_trend = np.maximum(savgol_filter(y_smooth, w_trend, 2, axis=0), 0.0)
         spec_trend = np.expm1(np.clip(y_trend, 0.0, 12.0))
         surface_log = RectBivariateSpline(h.time_s, h.wavelengths, y_trend, kx=3, ky=3, s=0)
 
-        # 1% 掩码留出重构 R²（对数域与线性域双验证）
+        # 1% masked hold-out R2 in log and linear intensity
         rng = np.random.default_rng(100 + h.heat_id)
         clean_coords = np.argwhere(~anom_mask)
         n_val = max(500, int(len(clean_coords) * 0.01))
@@ -384,34 +362,34 @@ def _plot_all_3d_spectra(heats: List[HeatDataset], results: List[Q1Result]) -> N
         ax = fig.add_subplot(2, 5, idx, projection="3d")
         t_grid = np.linspace(h.time_s[0], h.time_s[-1], 150)
         wl_grid = np.linspace(h.wavelengths[0], h.wavelengths[-1], 160)
-        # 直接从对数样条求值并转换至 log10(I + 1) = Y / ln(10)，严格正值光滑无黑洞伪影！
+        # Evaluate log-spline surface and convert to log10(I + 1)
         z_log10 = np.maximum(res.surface_log(t_grid, wl_grid), 0.0) / np.log(10.0)
         W, T = np.meshgrid(wl_grid, t_grid / 60.0)
         ax.plot_surface(W, T, z_log10, cmap=cm.inferno, linewidth=0, antialiased=True, rstride=2, cstride=2)
         ax.set_title(f"Heat {h.heat_id}: {h.heat_no}", fontsize=9.8, pad=4)
-        ax.set_xlabel("λ (nm)", fontsize=8, labelpad=2)
+        ax.set_xlabel(r"$\lambda$ (nm)", fontsize=8, labelpad=2)
         ax.set_ylabel("Time (min)", fontsize=8, labelpad=2)
-        ax.set_zlabel("log₁₀(I + 1)", fontsize=8, labelpad=1)
+        ax.set_zlabel(r"$\log_{10}(I + 1)$", fontsize=8, labelpad=1)
         ax.tick_params(labelsize=7, pad=0)
         ax.view_init(elev=26, azim=-128)
 
-    fig.suptitle("Continuous 3D Flame Spectral Surfaces for All 10 Heats (Log-Spline Surface, log₁₀(I + 1))", fontsize=13.5, y=0.98)
+    fig.suptitle(r"Continuous 3D Flame Spectral Surfaces for All 10 Heats ($\log_{10}(I + 1)$)", fontsize=13.5, y=0.98)
     fig.subplots_adjust(left=0.02, right=0.98, bottom=0.04, top=0.91, wspace=0.12, hspace=0.26)
     save_figure(fig, "q1_all10_3d_spectra")
     plt.close(fig)
 
 
 def _plot_q1_diagnostic_and_rpca(h_sat: HeatDataset, r_sat: Q1Result, h_rpca: HeatDataset, r_rpca: Q1Result) -> None:
-    # 图 1：右删失饱和恢复（严格 I_rec >= 65530 且侧翼无缝衔接）+ K I 双峰保真诊断
+    # Diagnostic figure 1: saturation recovery and K doublet preservation
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.6))
     k_sat = int(np.argmax(r_sat.sat_mask.sum(axis=1)))
     axes[0].plot(h_sat.wavelengths, h_sat.spectrum[k_sat], color="#d62728", alpha=0.80, lw=1.2,
                  label="Raw Clipped Spectrum (16-bit ADC Ceiling)")
     axes[0].plot(h_sat.wavelengths, r_sat.spec_clean[k_sat], color="#1f77b4", lw=1.4,
-                 label="Right-Censored Low-Rank Restoration (I ≥ 65530)")
+                 label=r"Right-Censored Low-Rank Restoration ($I \geq 65530$)")
     axes[0].axhline(PHYSICS.adc_saturation, color="k", ls=":", lw=1.0, label="Saturation Lower Bound (65530)")
     axes[0].set_title(f"{h_sat.heat_no} (t={h_sat.time_s[k_sat]:.1f}s): Right-Censored Saturation Restoration")
-    axes[0].set_xlabel("Wavelength λ (nm)")
+    axes[0].set_xlabel(r"Wavelength $\lambda$ (nm)")
     axes[0].set_ylabel("Radiant Intensity (counts)")
     axes[0].legend(fontsize=8.2)
 
@@ -421,14 +399,14 @@ def _plot_q1_diagnostic_and_rpca(h_sat: HeatDataset, r_sat: Q1Result, h_rpca: He
     axes[1].plot(h_sat.wavelengths[m_k], r_sat.spec_clean.mean(0)[m_k], "-", lw=1.8, color="#2ca02c",
                  label="Reconstructed Continuous Mean")
     axes[1].set_title(f"{h_sat.heat_no} K I Doublet (766.5 / 769.9 nm) Preservation")
-    axes[1].set_xlabel("Wavelength λ (nm)")
+    axes[1].set_xlabel(r"Wavelength $\lambda$ (nm)")
     axes[1].set_ylabel("Mean Intensity (counts)")
     axes[1].legend(fontsize=8.2)
     fig.tight_layout()
     save_figure(fig, "q1_saturation_and_peak_diagnostic")
     plt.close(fig)
 
-    # 图 2：低秩 + 稀疏分解三联热力图 (Y = L + S)
+    # Diagnostic figure 2: low-rank plus sparse decomposition heatmaps
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
     ext = [0, h_rpca.time_s[-1] / 60.0, h_rpca.wavelengths[0], h_rpca.wavelengths[-1]]
     y_obs = np.log1p(np.maximum(h_rpca.spectrum, 0.0))
@@ -446,7 +424,7 @@ def _plot_q1_diagnostic_and_rpca(h_sat: HeatDataset, r_sat: Q1Result, h_rpca: He
         ax.set_title(ttl)
         ax.set_xlabel("Time (min)")
         ax.grid(False)
-    axes[0].set_ylabel("Wavelength λ (nm)")
+    axes[0].set_ylabel(r"Wavelength $\lambda$ (nm)")
     fig.suptitle(f"Heat {h_rpca.heat_id} ({h_rpca.heat_no}): Log-Domain Low-Rank + Sparse Spectral Decomposition", y=1.02)
     fig.tight_layout()
     save_figure(fig, "q1_rpca_decomposition")
