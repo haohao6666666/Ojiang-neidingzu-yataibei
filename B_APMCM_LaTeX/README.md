@@ -122,3 +122,23 @@
   - 精炼 Task 1、Task 2 节末的过渡句，删除 7.3 节末 "In summary" 段。
   - 结论改为两段总括 + 三条建议。
 - 页数：正文和参考文献为 Page 1–25，第 25 页底部留白 4.89 cm；附录从 Page 26 开始；`\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}` 已在 `\ifpaperappendix` 块中；目录为一页。
+
+## 第十五轮（最终微调与提交版）
+
+- 数据：6.2 节 CO₂ 与累计耗氧的 Spearman ρ 由 −0.13 改为 −0.12（`B_results/tables/q2_spearman_mean.csv` 中为 −0.1240）。
+- 摘要：
+  - "wears rapidly"。
+  - Task 3 首句改为 "Real-time prediction must remain strictly causal, …"。
+  - 三项并列统一使用牛津逗号。
+  - 为保持单页并留出 1.15 cm 底部空白，另外压缩了 4 处短语，数值未改。
+- 正文：
+  - 6.4.3 节首句和第 8 节 "Overall" 两处措辞收紧。
+  - 5.1 Step 4、6.3 Step 2、7.2 Step 3 三处精简，消除孤行。
+  - 算法 1 改为 `[!hb]`，排在式 (23)(24) 之后。
+  - 8 个大括号方程组统一左对齐。
+  - 图 14 宽度设为 0.81。按要求的 0.83 编译后，7.3.3 节第 1 条要点仍会跨页；0.81 时三条要点不再被截断。
+- 附录：18 个图注删去末尾句号；4 段代码加 `baselinestretch=0.92`。
+- 编译核验：XeLaTeX 连续编译 3 遍（第 2 遍后 rerunfilecheck 仍提示需要重跑，第 3 遍后稳定）。
+  - 摘要和目录各一页；正文和参考文献为 Page 1–25，第 25 页底部留白 4.89 cm；全文收尾于 Page 40 of 40。
+  - 0 overfull、0 undefined、无 `??`、无中文字符。
+- 提交版 PDF：`B_APMCM_LaTeX/Bapmcm26307743.pdf`。
