@@ -51,6 +51,9 @@
 \graphicspath{{figures/}}
 \newcommand{\stephead}[1]{\par\addvspace{3pt}\noindent{\small$\blacktriangleright$}\ \textbf{#1}\par\nobreak\vspace{1pt}\noindent\ignorespaces}
 \makeatletter\@secpenalty=0\makeatother
+% compact display math (O-award papers use tight equation spacing)
+\AtBeginDocument{\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 2pt}\setlength{\belowdisplayshortskip}{6pt plus 2pt minus 2pt}}
 \flushbottom
 \newif\ifpaperappendix
 \paperappendixtrue
@@ -76,7 +79,9 @@
 \pagestyle{mainmatterstyle}
 \setcounter{page}{1}
 \input{sections/body}
+\begingroup\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}%
 \input{sections/references}
+\endgroup
 \ifpaperappendix
   \clearpage
   \appendix

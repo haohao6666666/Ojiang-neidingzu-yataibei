@@ -8,7 +8,7 @@ Basic oxygen steelmaking turns hot metal into steel by blowing high-purity oxyge
 \item a \textbf{Raman analyzer} at the flue-gas bend, which records the CO and CO$_2$ contents at the same rate.
 \end{itemize}
 
-These two sensors see the same reactions at different times. Flame radiation responds to the bath immediately, whereas the gas must first travel through the hood and the duct (Figure~\ref{fig:1}b). A decision based on the analyzer therefore refers to a bath state that is already about half a minute old. Moreover, the sampling probe wears quickly in the hot, dusty duct, so frequent sampling is costly.
+However, these two sensors see the same reactions at different times. Flame radiation responds to the bath immediately, whereas the gas must first travel through the hood and the duct (Figure~\ref{fig:1}b). A decision based on the analyzer therefore refers to a bath state that is already about half a minute old. Moreover, the sampling probe wears quickly in the hot, dusty duct, so frequent sampling is costly.
 
 Earlier studies have analyzed large converter flame-spectrum data sets with the Hilbert--Huang transform \cite{ref:12} and designed soft sensors for processes with variable time delay \cite{ref:13}. Combining the two ideas points to a soft sensor that reads the off-gas state from the flame: it would deliver the signal earlier and call on the probe only occasionally. For orientation, Figure~\ref{fig:1}a shows a converter shop during hot-metal charging (DDEKK, Wikimedia Commons, CC0).
 
@@ -92,7 +92,7 @@ $N_{\mathrm{p}}$ & probe sampling interval & s \\
 
 \section{Data Preprocessing}\label{sec:3}
 
-Each attachment holds 775--1,555 spectra of 2,047 wavelengths together with the matching oxygen and gas records. Every later model depends on three items: the time axis, the lance flow and the meaning of the gas readings. A five-step workflow examines them before any modeling (Figure~\ref{fig:3}), and Table~\ref{tab:2} summarizes the ten heats after preprocessing.
+Each attachment holds 775--1,555 spectra of 2,047 wavelengths together with the matching oxygen and gas records. Every later model depends on three items: the time axis, the lance flow and the meaning of the gas readings. Here, a five-step workflow examines them before any modeling (Figure~\ref{fig:3}), and Table~\ref{tab:2} summarizes the ten heats after preprocessing.
 
 \begin{figure}[!htbp]
 \centering
@@ -126,25 +126,25 @@ Each attachment holds 775--1,555 spectra of 2,047 wavelengths together with the 
 
 The wavelength calibrations split the heats into two groups. Heats 1--4 (prefix 6B) cover 340.535--1027.963~nm, whereas Heats 5--10 (prefix 6C) cover 339.390--1023.303~nm; both grids have 2,047 points. Such different calibrations suggest two converters or two instruments, which later serve as a natural grouping of the heats. To compare the heats directly, we interpolate every spectrum onto a common grid from 341 to 1023~nm with a 1-nm step.
 
-Pixels that reach the 16-bit limit of 65,535 counts are saturated: their true values are only known to exceed this limit. We therefore exclude these pixels from every fit rather than use them as measurements. Saturation occurs mainly in the 6C group and affects at most 0.27\% of the pixels of a heat (Table~\ref{tab:2}).
+In addition, pixels that reach the 16-bit limit of 65,535 counts are saturated: their true values are only known to exceed this limit. We therefore exclude these pixels from every fit rather than use them as measurements. Saturation occurs mainly in the 6C group and affects at most 0.27\% of the pixels of a heat (Table~\ref{tab:2}).
 
 \subsection{Corrected Attachment 1 and the Heat 5 Time Step}\label{sec:3.2}
 
 Because the original Attachment~1 contains only zeros in both gas columns, we use the corrected file, whose spectra and oxygen records match the original value for value.
 
-Heat~5 needs a closer look: it has only 775 records, yet it consumes 3,540~m$^3$ of oxygen, as much as the other heats. Three observations indicate that its time step is 1~s rather than 0.5~s:
+However, Heat~5 needs a closer look: it has only 775 records, yet it consumes 3,540~m$^3$ of oxygen, as much as the other heats. Three observations indicate that its time step is 1~s rather than 0.5~s:
 \begin{enumerate}[label=(\roman*)]
 \item a 1-s step yields a blowing time of 12.9~min, well within the 10.9--13.0~min range of the other heats;
 \item its oxygen increment per record is twice the typical value;
 \item its counter-beat spacing (Section~\ref{sec:3.3}) is 3~s instead of 11~s.
 \end{enumerate}
-We adopt the 1-s step and evaluate the 0.5-s alternative in the sensitivity analysis.
+Accordingly, we adopt the 1-s step and evaluate the 0.5-s alternative in the sensitivity analysis.
 
 \subsection{Beat Artifact of the Oxygen Counter}\label{sec:3.3}
 
 A second artifact hides in the oxygen record, whose cumulative value does not grow smoothly. The counter advances in steps of about 4.73~m$^3$ (4.72~m$^3$ in Heat~3), and the median step varies by at most 0.03~m$^3$ among the ten heats. Updates arrive roughly once per second, while the logger samples every 0.5~s. Because the two clocks drift against each other, the counter skips one update about every 11~s and then reports a double step (Figure~\ref{fig:4}a). As a result, direct differencing turns a nearly constant flow into a periodic spike train between zero and twice the true value.
 
-Two steps recover a clean lance flow. First, isotonic regression keeps $V(t)$ non-decreasing. Second, we estimate the flow as the least-squares slope of $V$ over a sliding window $\mathcal{W}_t$ of length $W$:
+To recover a clean lance flow, we take two steps. First, isotonic regression keeps $V(t)$ non-decreasing. Second, we estimate the flow as the least-squares slope of $V$ over a sliding window $\mathcal{W}_t$ of length $W$:
 \begin{equation}
 \hat{Q}(t) = \frac{\sum_{i \in \mathcal{W}_t} (t_i - \bar{t}\,)\bigl(V_i - \bar{V}\bigr)}{\sum_{i \in \mathcal{W}_t} (t_i - \bar{t}\,)^2}, \label{eq:slope}
 \end{equation}
@@ -152,15 +152,15 @@ where $t_i$ and $V_i$ are the samples inside the window and $\bar{t}$, $\bar{V}$
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig04_o2_counter_beat.pdf}
+\includegraphics[width=0.96\linewidth]{figures/fig04_o2_counter_beat.pdf}
 \caption{Oxygen-counter beat artifact in Heat 3}\label{fig:4}
 \end{figure}
 
-Shorter windows leave the beat visible in the main blow of Heat~3 (Figure~\ref{fig:4}b). The 5-s slope still oscillates between 4 and 6~m$^3$/s, and the 12-s slope keeps a visible ripple. With $W = 24$~s, the residual standard deviation of the flow falls from 0.27 to 0.16~m$^3$/s in Heat~3 and by 24--39\% in the other heats. A longer window would remove more ripple but also blur real changes of the lance flow, so 24~s is the shortest window that covers two full beats.
+By contrast, shorter windows leave the beat visible in the main blow of Heat~3 (Figure~\ref{fig:4}b). The 5-s slope still oscillates between 4 and 6~m$^3$/s, and the 12-s slope keeps a visible ripple. With $W = 24$~s, the residual standard deviation of the flow falls from 0.27 to 0.16~m$^3$/s in Heat~3 and by 24--39\% in the other heats. Conversely, a longer window would remove more ripple but also blur real changes of the lance flow, so 24~s is the shortest window that covers two full beats.
 
 \subsection{Carbon--Oxygen Balance Check}\label{sec:3.4}
 
-The problem describes the CO and CO$_2$ values as volume flow rates in m$^3$/s, a reading that a carbon--oxygen balance can test. Producing one volume of CO consumes half a volume of O$_2$, and producing one volume of CO$_2$ consumes one volume of O$_2$. If the readings were flow rates, the ratio of stoichiometric oxygen demand to blown oxygen supply would be
+The problem describes the CO and CO$_2$ values as volume flow rates in m$^3$/s, a reading that a carbon--oxygen balance can test. Specifically, producing one volume of CO consumes half a volume of O$_2$, and producing one volume of CO$_2$ consumes one volume of O$_2$. If the readings were flow rates, the ratio of stoichiometric oxygen demand to blown oxygen supply would be
 \begin{equation}
 \alpha_{\mathrm{app}} = \frac{0.5\,E_{\mathrm{CO}}(t_{\mathrm{end}}) + E_{\mathrm{CO_2}}(t_{\mathrm{end}})}{V(t_{\mathrm{end}})}, \label{eq:massbal}
 \end{equation}
@@ -172,7 +172,7 @@ where $t_{\mathrm{end}}$ denotes the end of the blow and $E_{\mathrm{CO}}$, $E_{
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.72\linewidth]{figures/fig05_carbon_oxygen_balance.pdf}
+\includegraphics[width=0.64\linewidth]{figures/fig05_carbon_oxygen_balance.pdf}
 \caption{Carbon--oxygen balance ratio across the ten heats}\label{fig:5}
 \end{figure}
 
@@ -180,7 +180,7 @@ The readings are therefore volume fractions (Assumption~\ref{as:4}). The cumulat
 
 \section{Foundation: Plug-Flow Arrival-Time Map}\label{sec:4}
 
-All three tasks hinge on one question: which gas reading belongs to which flame frame? The flame reports a bath event at once, whereas the analyzer reports the same event only after the gas has crossed the duct. We answer this question with an arrival-time map indexed by the cumulative oxygen $V(t)$.
+All three tasks hinge on one question: which gas reading belongs to which flame frame? The flame reports a bath event at once, whereas the analyzer reports the same event only after the gas has crossed the duct. Here, we answer this question with an arrival-time map indexed by the cumulative oxygen $V(t)$.
 
 Under Assumption~\ref{as:1}, gas elements leave the hood and cross the duct in order, with little axial back-mixing. A gas element generated at time $t$ thus reaches the sampling bend once the gas formed after $t$ has filled the duct. By Assumption~\ref{as:2}, the gas formed per second is proportional to the oxygen flow $Q(t)$, so this volume balance can be written in oxygen units:
 \begin{equation}
@@ -190,7 +190,12 @@ where $\xi$ is the integration variable and $\Delta V_{\mathrm{pipe}}$ is the du
 
 When the flow stays near a mean value $\bar{Q}$ during transit, Eq.~(\ref{eq:1}) reduces to a pure transport time, and a first-order mixing element with time constant $T_{\mathrm{mix}}$ adds its mean lag:
 \begin{equation}
-t_{\mathrm{arr}}(t) - t = \frac{\Delta V_{\mathrm{pipe}}}{\bar{Q}}, \qquad \tau(Q) = T_{\mathrm{mix}} + \frac{\Delta V_{\mathrm{pipe}}}{Q}. \label{eq:2}
+\left\{
+\begin{aligned}
+t_{\mathrm{arr}}(t) - t &= \frac{\Delta V_{\mathrm{pipe}}}{\bar{Q}},\\
+\tau(Q) &= T_{\mathrm{mix}} + \frac{\Delta V_{\mathrm{pipe}}}{Q}.
+\end{aligned}
+\right. \label{eq:2}
 \end{equation}
 The second relation predicts that the total delay falls monotonically as the lance flow rises, with an advection part inversely proportional to $Q$. The same map serves every later section:
 \begin{itemize}
@@ -202,7 +207,7 @@ Figure~\ref{fig:6} illustrates the map: at the ignition flow of 2.35~m$^3$/s, th
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/fig06_arrival_time_map.pdf}
+\includegraphics[width=0.74\linewidth]{figures/fig06_arrival_time_map.pdf}
 \caption{Plug-flow arrival-time map}\label{fig:6}
 \end{figure}
 
@@ -214,7 +219,7 @@ Task 1 asks for the removal of outliers and a continuous surface that can be dra
 \item \textbf{Saturation.} A few pixels reach the detector limit, so only a lower bound of their value is known.
 \item \textbf{Independent lines.} Two narrow emission lines vary on their own, apart from the thermal continuum.
 \end{itemize}
-Filters that work along time treat the flicker as outliers and ignore the strong correlation between neighboring wavelengths. Ordinary principal component analysis uses this correlation, but the outliers it should detect also distort it. Our model resolves this conflict by separating a low-rank signal from sparse outliers explicitly and building the continuous surface from the low-rank part.
+In such data, filters that work along time treat the flicker as outliers and ignore the strong correlation between neighboring wavelengths. In contrast, ordinary principal component analysis uses this correlation, but the outliers it should detect also distort it. Our model resolves this conflict by separating a low-rank signal from sparse outliers explicitly and building the continuous surface from the low-rank part.
 
 \subsection{Rank-Constrained Robust Low-Rank Model (RLR)}\label{sec:5.1}
 
@@ -228,19 +233,26 @@ We decompose the log-intensity matrix as
 \begin{equation}
 \bm{X} = \bm{L} + \bm{S} + \bm{N}, \qquad \operatorname{rank}(\bm{L}) \le r, \label{eq:3}
 \end{equation}
-where $\bm{L}$ holds the physical signal, $\bm{S}$ captures sparse outliers and $\bm{N}$ denotes small background noise. Classical principal component pursuit \cite{ref:1} fails to separate the noise here and returns ranks of 426--446 in every heat. RLR therefore fixes the rank and alternates two projections \cite{ref:2}:
+where $\bm{L}$ holds the physical signal, $\bm{S}$ captures sparse outliers and $\bm{N}$ denotes small background noise. However, classical principal component pursuit \cite{ref:1} fails to separate the noise here and returns ranks of 426--446 in every heat. RLR therefore fixes the rank and alternates two projections \cite{ref:2}:
 \begin{equation}
-\begin{gathered}
-  \bm{L}^{(m)} = \mathcal{P}_r\!\bigl(\bm{X}-\bm{S}^{(m-1)}\bigr), \\
-  S^{(m)}_{t\lambda} = \bigl(X_{t\lambda}-L^{(m)}_{t\lambda}\bigr)\,\mathbb{1}\!\bigl(\lvert X_{t\lambda}-L^{(m)}_{t\lambda}\rvert > 5\sigma_\lambda\bigr),
-\end{gathered} \label{eq:rlr_alt}
+\left\{
+\begin{aligned}
+  \bm{L}^{(m)} &= \mathcal{P}_r\!\bigl(\bm{X}-\bm{S}^{(m-1)}\bigr), \\
+  S^{(m)}_{t\lambda} &= \bigl(X_{t\lambda}-L^{(m)}_{t\lambda}\bigr)\,\mathbb{1}\!\bigl(\lvert X_{t\lambda}-L^{(m)}_{t\lambda}\rvert > 5\sigma_\lambda\bigr),
+\end{aligned}
+\right. \label{eq:rlr_alt}
 \end{equation}
 where $m$ counts the iterations and $\mathcal{P}_r(\cdot)$ is the rank-$r$ truncated singular value decomposition. The iteration stops once the outlier support no longer changes.
 
 \stephead{Step 3: Outlier rules}
 Because the ultraviolet and near-infrared ends carry fewer counts and more noise, we estimate the residual scale $\sigma_\lambda$ of Eq.~(\ref{eq:rlr_alt}) separately at each wavelength by the scaled median absolute deviation:
 \begin{equation}
-\sigma_\lambda = 1.4826\,\operatorname{MAD}_t\bigl(X_{t\lambda}-L_{t\lambda}\bigr), \qquad z_{t\lambda} = \frac{X_{t\lambda}-L_{t\lambda}}{\sigma_\lambda}. \label{eq:zscore}
+\left\{
+\begin{aligned}
+\sigma_\lambda &= 1.4826\,\operatorname{MAD}_t\bigl(X_{t\lambda}-L_{t\lambda}\bigr),\\
+z_{t\lambda} &= \frac{X_{t\lambda}-L_{t\lambda}}{\sigma_\lambda}.
+\end{aligned}
+\right. \label{eq:zscore}
 \end{equation}
 Two rules then act on the standardized residuals $z_{t\lambda}$:
 \begin{itemize}
@@ -279,7 +291,7 @@ The two leading components have a clear physical meaning. Writing $\operatorname
 
 In Heat 3, the decomposition makes this separation visible. Its low-rank part keeps the rise of the flame during ignition, the plateau of the main blow and the decay near the end (Figure~\ref{fig:7}b). The sparse part, by contrast, concentrates on two narrow bands at 767~nm and 589~nm, the two strongest emission peaks of the mean spectrum (Figure~\ref{fig:7}c). These lines fluctuate independently of the continuum and may correspond to the potassium doublet (766.5 and 769.9~nm) and the sodium D lines.
 
-Injected outliers provide a ground truth for the detector. We add spikes of 5--10 robust standard deviations to 1\% of the pixels of Heats~3 and~8 and distort 1\% of the frames with Gaussian bumps of 0.2--0.5 in log intensity. Detection quality is scored by
+Next, injected outliers provide a ground truth for the detector. We add spikes of 5--10 robust standard deviations to 1\% of the pixels of Heats~3 and~8 and distort 1\% of the frames with Gaussian bumps of 0.2--0.5 in log intensity. Detection quality is scored by
 \begin{equation}
 F_1 = \frac{2\,P_{\mathrm{rec}}\,R_{\mathrm{rec}}}{P_{\mathrm{rec}} + R_{\mathrm{rec}}}, \label{eq:f1}
 \end{equation}
@@ -302,7 +314,7 @@ Hampel filter & 0.255 & 0.190 & 0.218 & 0.000 & 0.073 \\
 \end{tabularx}
 \end{table}
 
-RLR finds 93\% of the spikes with a precision of 87\%, whereas the Hampel filter mistakes flicker for spikes and misses most of them. The Hampel filter also cannot recognize distorted frames, because it judges each frame by its total intensity alone. Removing the outliers detected by RLR lowers the reconstruction error on the corrupted pixels from 0.068 to 0.041 (mean of three repetitions).
+RLR finds 93\% of the spikes with a precision of 87\%, whereas the Hampel filter mistakes flicker for spikes and misses most of them. In addition, the Hampel filter cannot recognize distorted frames, because it judges each frame by its total intensity alone. Finally, removing the outliers detected by RLR lowers the reconstruction error on the corrupted pixels from 0.068 to 0.041 (mean of three repetitions).
 
 \subsubsection{Reconstruction Accuracy}\label{sec:5.2.2}
 
@@ -327,17 +339,17 @@ Low-rank completion without outlier removal & 0.033 & 2.2\% \\
 
 The ranking in Table~\ref{tab:4} points to one lesson: the correlation across wavelengths is the key to accurate completion. RLR reaches a log error of 0.031, a relative intensity error of 2.0\%. Methods that work along time only, such as linear interpolation and Savitzky--Golay filtering, stay above 0.36, and the two-dimensional Whittaker smoother reaches 0.157.
 
-Whole hidden frames behave differently. In that case every method reaches an error of about 0.36 (RLR: 0.362; linear interpolation: 0.364). This floor reflects the frame-to-frame flicker, whose standard deviation around the trend surface is 0.30--0.71 in log intensity. Because the flicker comes from turbulent combustion and cannot be inferred from neighboring frames, Eq.~(\ref{eq:4}) represents it as a residual around a continuous trend (Assumption~\ref{as:5}). Figure~\ref{fig:8}b shows such a case: a bright anomalous frame at 9.14~min in Heat 9 is flagged and rebuilt from its retained pixels, while the 600-nm series keeps its trend (Figure~\ref{fig:8}a).
+However, whole hidden frames behave differently. In that case every method reaches an error of about 0.36 (RLR: 0.362; linear interpolation: 0.364). This floor reflects the frame-to-frame flicker, whose standard deviation around the trend surface is 0.30--0.71 in log intensity. Because the flicker comes from turbulent combustion and cannot be inferred from neighboring frames, Eq.~(\ref{eq:4}) represents it as a residual around a continuous trend (Assumption~\ref{as:5}). Figure~\ref{fig:8}b shows such a case: a bright anomalous frame at 9.14~min in Heat 9 is flagged and rebuilt from its retained pixels, while the 600-nm series keeps its trend (Figure~\ref{fig:8}a).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig08_outlier_reconstruction.pdf}
+\includegraphics[width=0.96\linewidth]{figures/fig08_outlier_reconstruction.pdf}
 \caption{Outlier detection and reconstruction in Heat 9}\label{fig:8}
 \end{figure}
 
 \subsubsection{Continuous 3D Spectral Surfaces}\label{sec:5.2.3}
 
-The ten continuous surfaces share one pattern (Figure~\ref{fig:9}). First, a dark ignition stage of 1--2~min ends with a sharp rise as the main blow starts. Next, a broad plateau follows, with its maximum between 750 and 900~nm. Finally, the intensity declines at the end of the blow. The 6C heats reach higher intensities than the 6B heats and show more saturation, in line with the different instrument settings identified in Section~\ref{sec:3.1}. Moreover, the timing of the rise and of the decline matches the stage breakpoints found from the gas data in Section~\ref{sec:6.2}, so the flame and the gas describe the same process.
+The ten continuous surfaces share one pattern (Figure~\ref{fig:9}). First, a dark ignition stage of 1--2~min ends with a sharp rise as the main blow starts. Next, a broad plateau follows, with its maximum between 750 and 900~nm. Finally, the intensity declines at the end of the blow. In addition, the 6C heats reach higher intensities than the 6B heats and show more saturation, in line with the different instrument settings identified in Section~\ref{sec:3.1}. Moreover, the timing of the rise and of the decline matches the stage breakpoints found from the gas data in Section~\ref{sec:6.2}, so the flame and the gas describe the same process.
 \ifpaperappendix Appendix~\ref{app:heat-figures} contains the individual spectral surfaces.\fi
 
 \begin{figure}[!htbp]
@@ -367,13 +379,18 @@ The oxygen signals are already clean after Section~\ref{sec:3.3}: $Q(t)$ is the 
 \end{itemize}
 We then reconstruct the cleaned readings by monotone cubic interpolation followed by a smoothing spline. Hiding 10\% of the updates gives a reconstruction error of 0.20 for CO (mean 31.0) and 0.10 for CO$_2$ (mean 13.8), both below 1\% of the mean. From the continuous curves, the lance flow and the cumulative emissions follow as
 \begin{equation}
-Q(t) = \frac{\mathrm{d}V(t)}{\mathrm{d}t}, \qquad E_g(t) = \int_{0}^{t} y_g(\xi)\,\mathrm{d}\xi, \qquad g \in \{\mathrm{CO},\,\mathrm{CO_2}\}, \label{eq:cum_emiss}
+\left\{
+\begin{aligned}
+Q(t) &= \frac{\mathrm{d}V(t)}{\mathrm{d}t},\\
+E_g(t) &= \int_{0}^{t} y_g(\xi)\,\mathrm{d}\xi, \quad g \in \{\mathrm{CO},\,\mathrm{CO_2}\},
+\end{aligned}
+\right. \label{eq:cum_emiss}
 \end{equation}
 where the derivative is evaluated by Eq.~(\ref{eq:slope}) and the integral by the trapezoidal rule.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig10_process_curves_heat03.pdf}
+\includegraphics[width=0.94\linewidth]{figures/fig10_process_curves_heat03.pdf}
 \caption{Continuous process curves of Heat 3}\label{fig:10}
 \end{figure}
 
@@ -384,11 +401,11 @@ The six curves of Heat 3 show the course of a typical blow (Figure~\ref{fig:10})
 
 Time is a poor coordinate for comparing heats, because the heats blow at different rates. We therefore describe the gas against the blowing progress
 \begin{equation}
-p(t) = \frac{V(t)}{V_{\mathrm{end}}}, \qquad V_{\mathrm{end}} = V(t_{\mathrm{end}}), \label{eq:progress}
+p(t) = \frac{V(t)}{V_{\mathrm{end}}}, \label{eq:progress}
 \end{equation}
-which measures how far the blow has advanced. Rank correlations show why a single global trend is insufficient. Averaged over the ten heats, CO correlates with $V$ at $\rho = 0.74$, whereas CO$_2$ correlates at $\rho = -0.13$. After a cubic time trend is removed, the CO correlation drops to 0.38, so much of the relation is a stage effect rather than a smooth proportionality. The cumulative emissions correlate with $V$ at $\rho \approx 1.00$, but only because all three quantities increase with time.
+where $V_{\mathrm{end}} = V(t_{\mathrm{end}})$ is the total oxygen of the heat, so $p$ measures how far the blow has advanced. In this coordinate, rank correlations show why a single global trend is insufficient. Averaged over the ten heats, CO correlates with $V$ at $\rho = 0.74$, whereas CO$_2$ correlates at $\rho = -0.13$. After a cubic time trend is removed, the CO correlation drops to 0.38, so much of the relation is a stage effect rather than a smooth proportionality. The cumulative emissions correlate with $V$ at $\rho \approx 1.00$, but only because all three quantities increase with time.
 
-A piecewise-linear model with three breakpoints captures these stages. For each heat,
+To capture these stages, we fit a piecewise-linear model with three breakpoints to each heat:
 \begin{equation}
 y_{\mathrm{CO}}(V) = \beta_0 + \beta_1 V + \sum_{m=1}^{3} \delta_m\,(V - V_m)_{+}, \label{eq:piecewise}
 \end{equation}
@@ -420,11 +437,11 @@ The four stages follow converter bath chemistry:
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig11_four_stage_relation.pdf}
+\includegraphics[width=0.96\linewidth]{figures/fig11_four_stage_relation.pdf}
 \caption{Four-stage CO and CO$_2$ trajectories against cumulative oxygen}\label{fig:11}
 \end{figure}
 
-The same breakpoints recur in every heat (Figure~\ref{fig:11}) and also govern the cumulative emissions. A piecewise-linear fit of $E_{\mathrm{CO}}(V)$ and $E_{\mathrm{CO_2}}(V)$ reaches $R^2 = 0.998$ on average and gives the lowest AIC in 16 of the 20 heat--gas cases (Table~\ref{tab:cumfit}). Between the two converter groups, only the Stage III slope differs significantly (Mann--Whitney test, $p = 0.02$).
+Furthermore, the same breakpoints recur in every heat (Figure~\ref{fig:11}) and also govern the cumulative emissions. A piecewise-linear fit of $E_{\mathrm{CO}}(V)$ and $E_{\mathrm{CO_2}}(V)$ reaches $R^2 = 0.998$ on average and gives the lowest AIC in 16 of the 20 heat--gas cases (Table~\ref{tab:cumfit}). Between the two converter groups, only the Stage III slope differs significantly (Mann--Whitney test, $p = 0.02$).
 
 \begin{table}[!htbp]
 \centering\small
@@ -452,9 +469,14 @@ meets this need, because it measures the oxygen bound in the carbon-bearing gas.
 \stephead{Step 1: Shifted generation curve}
 The gas that reaches the analyzer at cumulative oxygen $V$ was generated at $V^{+} = \max(V-\Delta V_{\mathrm{pipe}},\,0)$. With the logistic function $\psi(x) = 1/(1+e^{-x})$, the generation curve reads
 \begin{equation}
-u(V) = g(V)\left[\eta + (1-\eta)\,\psi\!\left(\frac{V^{+}-V_{\mathrm{m}}}{w_{\mathrm{m}}}\right)\right] \psi\!\left(-\frac{V^{+}-V_{\mathrm{e}}}{w_{\mathrm{e}}}\right), \qquad g(V) = \psi\!\left(\frac{V-\Delta V_{\mathrm{pipe}}}{3.5}\right), \label{eq:5}
+\left\{
+\begin{aligned}
+u(V) &= h(V)\left[\eta + (1-\eta)\,\psi\!\left(\frac{V^{+}-V_{\mathrm{m}}}{w_{\mathrm{m}}}\right)\right] \psi\!\left(-\frac{V^{+}-V_{\mathrm{e}}}{w_{\mathrm{e}}}\right),\\
+h(V) &= \psi\!\left(\frac{V-\Delta V_{\mathrm{pipe}}}{3.5}\right),
+\end{aligned}
+\right. \label{eq:5}
 \end{equation}
-where the gate $g(V)$ switches the signal on when the first gas arrives. The parameter $\eta$ sets the ignition level, the pair $(V_{\mathrm{m}}, w_{\mathrm{m}})$ locates the main-blow rise, and $V_{\mathrm{e}}$ locates the end-of-blow decline, whose width $w_{\mathrm{e}}$ is fixed at 180~m$^3$.
+where the gate $h(V)$ switches the signal on when the first gas arrives. The parameter $\eta$ sets the ignition level, the pair $(V_{\mathrm{m}}, w_{\mathrm{m}})$ locates the main-blow rise, and $V_{\mathrm{e}}$ locates the end-of-blow decline, whose width $w_{\mathrm{e}}$ is fixed at 180~m$^3$.
 
 \stephead{Step 2: Mixing and scaling}
 A first-order mixing stage with time constant $T_{\mathrm{mix}}$ maps the shifted curve $u$ to the modeled response $\tilde{y}_{\mathrm{ox}}$:
@@ -495,7 +517,7 @@ $\tau$ (s) & 59.1 & 47.4 & 36.8 & \textbf{30.4} & 26.2 & 23.2 \\
 \end{tabularx}
 \end{table}
 
-Equation~(\ref{eq:6}) is simple enough to apply on the shop floor. In the main blow of Heat~3, for example, the lance flow of about 4.8~m$^3$/s (Figure~\ref{fig:10}a) gives $\tau = 5 + \tfrac{127.1}{4.8} \approx 31.5$~s, of which 26.5~s is transport and 5~s is mixing. More generally, the delay roughly halves from ignition (59~s at 2.35~m$^3$/s) to the main blow (30~s at 5~m$^3$/s). Doubling the flow from 3 to 6~m$^3$/s shortens the delay by 21~s, and fitting the 6B and 6C groups separately changes the transport time by at most 0.2~s.
+In practice, Eq.~(\ref{eq:6}) is simple enough to apply on the shop floor. In the main blow of Heat~3, for example, the lance flow of about 4.8~m$^3$/s (Figure~\ref{fig:10}a) gives $\tau = 5 + \tfrac{127.1}{4.8} \approx 31.5$~s, of which 26.5~s is transport and 5~s is mixing. More generally, the delay roughly halves from ignition (59~s at 2.35~m$^3$/s) to the main blow (30~s at 5~m$^3$/s). Doubling the flow from 3 to 6~m$^3$/s shortens the delay by 21~s, and fitting the 6B and 6C groups separately changes the transport time by at most 0.2~s.
 
 \begin{figure}[!htbp]
 \centering
@@ -509,7 +531,7 @@ The value of $\Delta V_{\mathrm{pipe}}$ is anchored mainly by the arrival of the
 
 \subsubsection{Model-Free Check by Windowed Cross-Correlation}\label{sec:6.4.3}
 
-A third check needs no transport model at all. Cross-correlating the first spectral component with CO over 120-s windows yields 44 windows with a distinct peak. Their delay decreases as the window-mean flow increases (Spearman $\rho = -0.75$, $p = 3.4\times10^{-9}$; Figure~\ref{fig:13}). Grouped by flow, the median delays are:
+Finally, a third check needs no transport model at all. Cross-correlating the first spectral component with CO over 120-s windows yields 44 windows with a distinct peak. Their delay decreases as the window-mean flow increases (Spearman $\rho = -0.75$, $p = 3.4\times10^{-9}$; Figure~\ref{fig:13}). Grouped by flow, the median delays are:
 \begin{itemize}
 \item 89~s below 4.5~m$^3$/s (three windows) and 63~s at 4.5--5.0~m$^3$/s;
 \item 31~s at 5.0--5.5~m$^3$/s and 14.5~s above 5.5~m$^3$/s.
@@ -518,11 +540,11 @@ Because window time correlates only weakly with flow ($\rho = -0.12$), this decl
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.66\linewidth]{figures/fig13_windowed_delay_vs_flow.pdf}
+\includegraphics[width=0.6\linewidth]{figures/fig13_windowed_delay_vs_flow.pdf}
 \caption{Windowed cross-correlation delay versus lance flow}\label{fig:13}
 \end{figure}
 
-Table~\ref{tab:7} brings the independent estimates together. The windowed estimates fall faster with the flow than $Q^{-1}$ does, which suggests that the duct volume is not the only factor; a higher flow may also enhance mixing and post-combustion in the hood. In the main-blow range, the 24--34~s given by Eq.~(\ref{eq:6}) stay below both event-based upper bounds and agree with the constant delay of 31~s that maximizes spectral predictability. Equation~(\ref{eq:6}) is therefore adopted as the delay model for Task 3, and Section~\ref{sec:8} tests a $\pm$10\% error in $\Delta V_{\mathrm{pipe}}$.
+Table~\ref{tab:7} brings the independent estimates together. Notably, the windowed estimates fall faster with the flow than $Q^{-1}$ does, which suggests that the duct volume is not the only factor; a higher flow may also enhance mixing and post-combustion in the hood. In the main-blow range, the 24--34~s given by Eq.~(\ref{eq:6}) stay below both event-based upper bounds and agree with the constant delay of 31~s that maximizes spectral predictability. Equation~(\ref{eq:6}) is therefore adopted as the delay model for Task 3, and Section~\ref{sec:8} tests a $\pm$10\% error in $\Delta V_{\mathrm{pipe}}$.
 
 \begin{table}[!htbp]
 \centering\small
@@ -561,12 +583,12 @@ At time $t$, the flame reflects the bath state at $t$, whereas the analyzer repo
 \stephead{Spectral scores}
 We first trim the noisy edges of each frame: we subtract the ultraviolet dark baseline below 385~nm, smooth the spectrum along wavelength and resample it onto 127 points between 380 and 1010~nm.
 
-RLR serves the offline analysis of Task 1, where saturated pixels are simply filled. An online predictor must also respect that a saturated pixel lies above the detector limit. We therefore clean the training spectra with a censoring-aware variant of the same low-rank idea. It applies a soft-thresholded rank-12 SVD to the log spectra, keeps every filled saturated pixel at or above the saturation level and then smooths along wavelength\ifpaperappendix\ (Appendix~\ref{app:code})\fi.
+RLR serves the offline analysis of Task 1, where saturated pixels are simply filled. However, an online predictor must also respect that a saturated pixel lies above the detector limit. We therefore clean the training spectra with a censoring-aware variant of the same low-rank idea. It applies a soft-thresholded rank-12 SVD to the log spectra, keeps every filled saturated pixel at or above the saturation level and then smooths along wavelength\ifpaperappendix\ (Appendix~\ref{app:code})\fi.
 
-Pooling the cleaned spectra of all training heats and both converters yields an eight-dimensional basis. It is wider than the three components of a single heat, because it must also cover the differences between heats and converters. Projecting each new frame onto this basis, with saturated pixels excluded, compresses 127 correlated channels into eight scores.
+Next, pooling the cleaned spectra of all training heats and both converters yields an eight-dimensional basis. It is wider than the three components of a single heat, because it must also cover the differences between heats and converters. Projecting each new frame onto this basis, with saturated pixels excluded, compresses 127 correlated channels into eight scores.
 
 \stephead{Physical descriptors}
-Three descriptors complement the scores: the spectral centroid, the spectral entropy and a Wien color temperature $T_{\mathrm{c}}(t)$. We fit the color temperature over three line-free continuum windows (480--575, 610--750 and 785--960~nm) through Wien's law,
+In addition, three descriptors complement the scores: the spectral centroid, the spectral entropy and a Wien color temperature $T_{\mathrm{c}}(t)$. We fit the color temperature over three line-free continuum windows (480--575, 610--750 and 785--960~nm) through Wien's law,
 \begin{equation}
 \ln\!\bigl(I(t,\lambda)\,\lambda^{5}\bigr) = a_0(t) - \frac{c_2}{T_{\mathrm{c}}(t)}\cdot\frac{1}{\lambda}, \label{eq:wien}
 \end{equation}
@@ -575,7 +597,12 @@ where $a_0(t)$ is a frame-wise intercept and $c_2 = 14{,}388$~\textmu m$\cdot$K 
 \stephead{Multi-scale causal smoothing and process features}
 To suppress rapid flicker while keeping trends of different lengths, we smooth each descriptor $f(t)$ causally by exponential moving averages with time scales $\tau_{\mathrm{ema}}$ of 5, 25, 80 and 200~s:
 \begin{equation}
-\bar{f}_{\gamma}(t) = \gamma\,f(t) + (1-\gamma)\,\bar{f}_{\gamma}(t-\Delta t), \qquad \gamma = 1 - \exp\!\left(-\frac{\Delta t}{\tau_{\mathrm{ema}}}\right), \label{eq:ema}
+\left\{
+\begin{aligned}
+\bar{f}_{\gamma}(t) &= \gamma\,f(t) + (1-\gamma)\,\bar{f}_{\gamma}(t-\Delta t),\\
+\gamma &= 1 - \exp\!\left(-\frac{\Delta t}{\tau_{\mathrm{ema}}}\right),
+\end{aligned}
+\right. \label{eq:ema}
 \end{equation}
 where $\Delta t$ is the sampling step. The process features $V(t)$, $Q(t)$ and the blowing progress $p(t)$ of Eq.~(\ref{eq:progress}) complete the feature vector $\bm{x}(t)$.
 
@@ -599,8 +626,12 @@ Models trained on a single heat do not transfer: across all off-diagonal pairs, 
 \end{itemize}
 For soft gating, let $\bm{d}_j$ be a fingerprint of heat $j$ computed from its first 60~s: the mean normalized spectrum, the mean Task 1 scores, the mean flow and the mean log total intensity. Training heat $j$ then receives the sample weight
 \begin{equation}
-w_j = 0.55 + 0.45\,M\,\pi_j, \qquad
-\pi_j \propto \exp\!\left(-0.65\,\frac{\lVert\bm{d}_j-\bm{d}_{\mathrm{test}}\rVert^2}{\operatorname{med}_i\lVert\bm{d}_i-\bm{d}_{\mathrm{test}}\rVert^2} + 0.55\,\mathbb{1}_{\text{same group}}\right), \label{eq:7}
+\left\{
+\begin{aligned}
+w_j &= 0.55 + 0.45\,M\,\pi_j,\\
+\pi_j &\propto \exp\!\left(-0.65\,\frac{\lVert\bm{d}_j-\bm{d}_{\mathrm{test}}\rVert^2}{\operatorname{med}_i\lVert\bm{d}_i-\bm{d}_{\mathrm{test}}\rVert^2} + 0.55\,\mathbb{1}_{\text{same group}}\right),
+\end{aligned}
+\right. \label{eq:7}
 \end{equation}
 where $M$ is the number of training heats and $\sum_j \pi_j = 1$. The constant term of $w_j$ keeps information from every heat, while the similarity term emphasizes heats with comparable ignition profiles. Because the fingerprint uses only the first 60~s, the weights are fixed one minute after ignition, before the main decarburization starts, and use no later data.
 
@@ -609,14 +640,19 @@ An outer leave-one-heat-out (LOHO) loop predicts each of the ten heats with a mo
 \begin{equation}
 R^2_k = 1 - \frac{\sum_t \bigl(y_k(t) - \hat{y}_k(t)\bigr)^2}{\sum_t \bigl(y_k(t) - \bar{y}_k\bigr)^2}, \label{eq:r2}
 \end{equation}
-averaged over the ten heats. We recalibrate every data-driven quantity, including the cross-heat spectral basis and $\Delta V_{\mathrm{pipe}}$, inside each fold, and an inner eight-versus-one loop selects the correction gain and the interval width. Two automated tests confirm the isolation: corrupting future frames of a heat leaves all earlier predictions unchanged, and corrupting the test heat leaves all trained quantities unchanged.
+averaged over the ten heats. To prevent leakage, we recalibrate every data-driven quantity, including the cross-heat spectral basis and $\Delta V_{\mathrm{pipe}}$, inside each fold, and an inner eight-versus-one loop selects the correction gain and the interval width. Two automated tests confirm the isolation: corrupting future frames of a heat leaves all earlier predictions unchanged, and corrupting the test heat leaves all trained quantities unchanged.
 
 \stephead{Step 4: Smith-type correction}
 A probe reading that arrives at time $t$ verifies the earlier prediction made at $t_{\mathrm{arr}}^{-1}(t)$, as in the Smith predictor for dead-time systems \cite{ref:8}. The verified error $e_n$ updates a smoothed bias term that corrects the current prediction:
 \begin{equation}
-b_n = \nu\,e_n + (1-\nu)\,b_{n-1}, \qquad \hat{y}_{\mathrm{c}}(t) = \hat{y}(t) + g\,b_n, \label{eq:8}
+\left\{
+\begin{aligned}
+b_n &= \nu\,e_n + (1-\nu)\,b_{n-1},\\
+\hat{y}_{\mathrm{c}}(t) &= \hat{y}(t) + \kappa\,b_n,
+\end{aligned}
+\right. \label{eq:8}
 \end{equation}
-where $n$ indexes the latest probe arrival up to time $t$, $\nu$ is a smoothing factor and $g$ is the gain selected in the inner loop. With a probe interval $N_{\mathrm{p}}$, the bias changes only when a new reading arrives.
+where $n$ indexes the latest probe arrival up to time $t$, $\nu$ is a smoothing factor and $\kappa$ is the gain selected in the inner loop. With a probe interval $N_{\mathrm{p}}$, the bias changes only when a new reading arrives.
 
 \stephead{Step 5: Prediction interval}
 Split conformal prediction \cite{ref:9} scales the inner-loop residuals by a local spread estimate $\hat{s}(t)$ and forms a locally adaptive 90\% interval,
@@ -637,7 +673,7 @@ where $\hat{q}_{0.90}$ is the empirical 90\% quantile of the normalized inner-lo
     \State find the frame $t' = t_{\mathrm{arr}}^{-1}(t)$ whose forecast it verifies and set $e_n = y(t) - \hat{y}(t')$
     \State update the bias $b_n$ by Eq.~(\ref{eq:8})
   \EndIf
-  \State \textbf{output} $\hat{y}_{\mathrm{c}}(t) = \hat{y}(t) + g\,b_n$ and the interval $\mathcal{C}_{0.90}(t)$ of Eq.~(\ref{eq:conformal})
+  \State \textbf{output} $\hat{y}_{\mathrm{c}}(t) = \hat{y}(t) + \kappa\,b_n$ and the interval $\mathcal{C}_{0.90}(t)$ of Eq.~(\ref{eq:conformal})
 \EndFor
 \end{algorithmic}
 \end{algorithm}
@@ -680,7 +716,7 @@ Lagged analyzer reading, continuous (0\%) & 0.916 & 4.87 & 0.538 & 2.86 \\
 \item \textbf{Soft gating is the preferred base.} It closely matches pooling on all ten heats while providing an explicit heat-combination mechanism and a unified base for the Smith correction, so it serves as our zero-probe DSS.
 \end{itemize}
 
-The process features alone already explain much of the CO variation, because the blowing progress determines the stage. The spectra add information within each stage, as Table~\ref{tab:regime} shows by splitting the error into three operating regimes:
+The process features alone already explain much of the CO variation, because the blowing progress determines the stage. Nevertheless, the spectra add information within each stage, as Table~\ref{tab:regime} shows by splitting the error into three operating regimes:
 \begin{itemize}
 \item \textbf{near the stage breakpoints} ($\pm$30~s), the DSS lowers the CO error from 8.02 to 7.55;
 \item \textbf{in the steady stages}, it improves both gases (CO: 5.75 to 5.47; CO$_2$: 2.21 to 2.06);
@@ -729,13 +765,13 @@ CO$_2$ & zero probe & 0.39 & 0.76 & 0.81 & 0.69 & 0.33 & 0.81 & 0.70 & 0.87 & 0.
 
 Probe correction helps most where the zero-probe model is weakest. A reading every 120~s lifts the CO $R^2$ of Heat~2 from 0.78 to 0.90 and the CO$_2$ $R^2$ of Heat~9 from 0.50 to 0.84. Heat~5 remains the hardest case for CO$_2$ even under continuous correction (0.50), which again points to its coarser sampling rather than to the model.
 
-\begin{figure}[!htbp]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=0.86\linewidth]{figures/fig14_loho_predictions.pdf}
+\includegraphics[width=0.78\linewidth]{figures/fig14_loho_predictions.pdf}
 \caption{Zero-probe DSS predictions with 90\% conformal intervals}\label{fig:14}
 \end{figure}
 
-The conformal intervals of Eq.~(\ref{eq:conformal}) perform as designed. Without probe readings, the 90\% intervals have a mean half-width of 10.1 for CO and cover 87.0\% of the readings. Coverage drops to 62\% in the two heats with the highest CO readings (Heats~1 and~3, shaded in Figure~\ref{fig:14}) and reaches 76--100\% in the remaining heats. Under continuous correction, the half-width narrows to 5.7, and coverage reaches 89.8\% for both CO and CO$_2$, close to the nominal level.
+Finally, the conformal intervals of Eq.~(\ref{eq:conformal}) perform as designed. Without probe readings, the 90\% intervals have a mean half-width of 10.1 for CO and cover 87.0\% of the readings. Coverage drops to 62\% in the two heats with the highest CO readings (Heats~1 and~3, shaded in Figure~\ref{fig:14}) and reaches 76--100\% in the remaining heats. Under continuous correction, the half-width narrows to 5.7, and coverage reaches 89.8\% for both CO and CO$_2$, close to the nominal level.
 
 \subsubsection{Reducing Probe Usage}\label{sec:7.3.3}
 
@@ -748,23 +784,30 @@ With the DSS, the probe becomes an occasional calibrator. As the probe interval 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig15_transfer_probe_vip.pdf}
+\includegraphics[width=0.95\linewidth]{figures/fig15_transfer_probe_vip.pdf}
 \caption{Cross-heat transfer, probe-saving trade-off and wavelength importance}\label{fig:15}
 \end{figure}
 
 Figure~\ref{fig:15} completes the picture. Panel~(a) maps the poor single-heat transfer that motivated model combination in Section~\ref{sec:7.2}, and panel~(c) uses a partial least squares analysis to show where the spectral information lies. The highest-importance wavelengths lie at 765--770~nm and 590~nm, the potassium and sodium lines isolated in Task 1, followed by the 730--825~nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
 
-The four requirements listed at the start of this section are thus met. Delay alignment raises the CO$_2$ $R^2$ from 0.33 to 0.66, soft gating combines ten heats without losing accuracy, and the causal design keeps every prediction about 30~s ahead of the analyzer.
+In summary, the four requirements listed at the start of this section are met. Delay alignment raises the CO$_2$ $R^2$ from 0.33 to 0.66, soft gating combines ten heats without losing accuracy, and the causal design keeps every prediction about 30~s ahead of the analyzer.
 
 \section{Sensitivity Analysis}\label{sec:8}
 
 The main conclusions rest on a handful of parameters. We perturb each in turn and judge it by the quantity it could change. Figure~\ref{fig:16} plots the three most influential parameters, one per task, and Table~\ref{tab:9} lists the remaining checks.
 
+
+\begin{itemize}
+\item \textbf{Task 1.} A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $r = 3$, and ranks from 3 to 6 stay within 0.01 of it (Figure~\ref{fig:16}a). In short, the reconstruction is insensitive to both the outlier threshold and the rank.
+\item \textbf{Task 2.} The mixing constant and the duct volume trade off against each other (Figure~\ref{fig:16}b). Fixing $T_{\mathrm{mix}}$ at 2, 5 and 10~s gives $\Delta V_{\mathrm{pipe}}$ = 131.9, 127.1 and 122.0~m$^3$, so the total delay at 4.5~m$^3$/s is 31.3, 33.3 and 37.1~s and varies by less than 6~s. Table~\ref{tab:9} adds that the two converter groups share one duct model and that the time step of Heat~5 has a negligible effect.
+\item \textbf{Task 3.} This is the most critical check, because the delay defines the prediction target. We perturb the duct volume by $\pm$10\% during both training and Smith correction, while the evaluation keeps the calibrated target. Zero-probe accuracy shifts by at most 0.003 for both gases, and corrected CO accuracy likewise stays within 0.003 (Figure~\ref{fig:16}c).
+\end{itemize}
+
 \begin{table}[!htbp]
 \centering\small
 \caption{Further sensitivity checks}\label{tab:9}
 \renewcommand{\arraystretch}{1.06}
-\begin{tabularx}{\linewidth}{@{}c l l Y@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}c c c c@{}}
 \toprule
 \textbf{Task} & \textbf{Parameter} & \textbf{Values tested} & \textbf{Effect on the result} \\
 \midrule
@@ -773,22 +816,16 @@ The main conclusions rest on a handful of parameters. We perturb each in turn an
 2 & Converter group & 6B, 6C & transport time differs by $\le$ 0.2 s \\
 3 & Probe interval $N_{\mathrm{p}}$ & 15--120 s & CO $R^2$ 0.943--0.908 \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
-
-\begin{itemize}
-\item \textbf{Task 1.} A stricter threshold removes fewer pixels but leaves the number of anomalous frames unchanged. The hold-out error has a clear minimum at $r = 3$, and ranks from 3 to 6 stay within 0.01 of it (Figure~\ref{fig:16}a). In short, the reconstruction is insensitive to both the outlier threshold and the rank.
-\item \textbf{Task 2.} The mixing constant and the duct volume trade off against each other (Figure~\ref{fig:16}b). Fixing $T_{\mathrm{mix}}$ at 2, 5 and 10~s gives $\Delta V_{\mathrm{pipe}}$ = 131.9, 127.1 and 122.0~m$^3$, so the total delay at 4.5~m$^3$/s is 31.3, 33.3 and 37.1~s and varies by less than 6~s. Table~\ref{tab:9} adds that the two converter groups share one duct model and that the time step of Heat~5 has a negligible effect.
-\item \textbf{Task 3.} This is the most critical check, because the delay defines the prediction target. We perturb the duct volume by $\pm$10\% during both training and Smith correction, while the evaluation keeps the calibrated target. Zero-probe accuracy shifts by at most 0.003 for both gases, and corrected CO accuracy likewise stays within 0.003 (Figure~\ref{fig:16}c).
-\end{itemize}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=1.0\linewidth]{figures/fig16_sensitivity.pdf}
+\includegraphics[width=0.96\linewidth]{figures/fig16_sensitivity.pdf}
 \caption{Sensitivity of the three tasks to their key parameters}\label{fig:16}
 \end{figure}
 
-One asymmetry deserves attention. With Smith correction at $N_{\mathrm{p}} = 60$~s, the CO$_2$ $R^2$ rises from 0.706 to 0.755 as the assumed duct volume grows by 20\% (from $-$10\% to $+$10\%). This agrees with the spectral-predictability criterion, whose predictability-maximizing constant lag is 72~s for CO$_2$ versus 31~s for CO. Both results suggest that the CO$_2$ reading follows the flame more slowly than the CO reading, although the present data do not identify the cause.
+However, one asymmetry deserves attention. With Smith correction at $N_{\mathrm{p}} = 60$~s, the CO$_2$ $R^2$ rises from 0.706 to 0.755 as the assumed duct volume grows by 20\% (from $-$10\% to $+$10\%). This agrees with the spectral-predictability criterion, whose predictability-maximizing constant lag is 72~s for CO$_2$ versus 31~s for CO. Both results suggest that the CO$_2$ reading follows the flame more slowly than the CO reading, although the present data do not identify the cause.
 
 \section{Model Evaluation and Further Discussion}\label{sec:9}
 
@@ -799,7 +836,6 @@ One asymmetry deserves attention. With Smith correction at $N_{\mathrm{p}} = 60$
 \item \textbf{One low-rank structure for cleaning and continuity.} The same three components detect outliers, fill saturated pixels and build continuous surfaces, and injection tests verify each step ($F_1$ = 0.89, 2.0\% error).
 \item \textbf{Physically grounded delay.} PFD derives the flow dependence from plug-flow transport. Its main-blow delay agrees with the independent constant-delay estimate, stays below the event-based upper bounds and matches the negative delay--flow trend of the windowed cross-correlation.
 \item \textbf{Causal, leakage-free validation.} We recalibrate every learned parameter within each LOHO fold, and two automated tests confirm that the test heat enters no tuning step.
-\item \textbf{Practical soft sensor.} The DSS forecasts off-gas states about 30~s ahead and keeps the CO $R^2$ above 0.9 with 99.6\% fewer probe readings.
 \end{itemize}
 
 \subsection{Weaknesses}\label{sec:9.2}
@@ -812,7 +848,7 @@ One asymmetry deserves attention. With Smith correction at $N_{\mathrm{p}} = 60$
 
 \subsection{Further Discussion}\label{sec:9.3}
 
-Several extensions follow directly from the weaknesses. Additional heats with deliberate lance-flow steps would separate $T_{\mathrm{mix}}$ from $\Delta V_{\mathrm{pipe}}$ and test the steeper delay--flow law suggested by the windowed estimates. Radiometric calibration of the spectrometer would convert the color temperature of Eq.~(\ref{eq:wien}) into an absolute flame temperature. Pairing the predicted CO with the Stage IV decline could also provide an early endpoint indicator for decarburization.
+Based on these weaknesses, several extensions follow. Additional heats with deliberate lance-flow steps would separate $T_{\mathrm{mix}}$ from $\Delta V_{\mathrm{pipe}}$ and test the steeper delay--flow law suggested by the windowed estimates. In addition, radiometric calibration of the spectrometer would convert the color temperature of Eq.~(\ref{eq:wien}) into an absolute flame temperature. Finally, pairing the predicted CO with the Stage IV decline could provide an early endpoint indicator for decarburization.
 
 The framework should transfer to other converters with little effort. Equation~(\ref{eq:1}) requires only the cumulative oxygen and one calibrated duct volume, and the cross-heat spectral basis can be re-estimated from a handful of heats. The similarity weights of Eq.~(\ref{eq:7}) then let each new heat borrow strength from comparable past blows.
 

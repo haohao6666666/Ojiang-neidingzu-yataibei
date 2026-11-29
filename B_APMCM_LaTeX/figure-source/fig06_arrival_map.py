@@ -26,8 +26,8 @@ for q, col, lab in flows:
     ax.plot(t, q * t, color=col, lw=1.8, label=lab)
     ax.plot([dv / q] * 2, [0, dv], color=col, lw=0.8, ls=":")
     ax.plot(dv / q, dv, "o", ms=5.5, color=col, mec="white", mew=0.8, zorder=6)
-ax.plot(0, 0, marker="*", ms=12, color=CO, mec="white", mew=0.5, zorder=7, clip_on=False)
-ax.set(ylim=(0, 205), ylabel=r"$V(\xi) - V(t)$ (m³)")
+ax.plot(0, 0, marker="*", ms=10, color=CO, mec="white", mew=0.5, zorder=7)  # inside the axes, clear of the "0" tick
+ax.set(ylim=(-10, 205), ylabel=r"$V(\xi) - V(t)$ (m³)")
 ax.set_yticks([0, 50, 100, 150, 200])
 handles, labels = ax.get_legend_handles_labels()
 mixing_key = Patch(facecolor=LOW, alpha=0.45, hatch="////", edgecolor="white", linewidth=0)
@@ -42,6 +42,6 @@ for y, (q, col, lab) in zip((1, 0), flows):
     bx.text(ta + tmix + 1.0, y, fr"$\tau$ = {ta:.1f} + {tmix:.0f} = {ta + tmix:.1f} s", fontsize=7.3, color=col,
             va="center", weight="bold")
 bx.set_yticks([1, 0], [f"{q} m³/s" for q, _, _ in flows], fontsize=7)
-bx.set(ylim=(-0.6, 1.6), xlim=(0, 75), xlabel=r"Time since the bath event, $\xi - t$ (s)")
+bx.set(ylim=(-0.6, 1.6), xlim=(-2.5, 75), xlabel=r"Time since the bath event, $\xi - t$ (s)")
 bx.grid(False)
 save(fig, "fig06_arrival_time_map")
