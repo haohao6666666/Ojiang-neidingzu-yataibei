@@ -170,3 +170,4 @@
   - 删去 9.3 节与结论重复的最后一句。
   - 结论首段和建议 (2) 各精简几个词。
 - 图 1 图注改为一行："Basic oxygen converter: (a) hot-metal charging; (b) dual-modal sensing"，去掉了图片来源。
+- 合并王壹的附录 C（AI 使用报告，492e075）后，全文为 Page 43 of 43，正文和参考文献仍为 Page 1–25。附录 C 中 `\texttt{solve_pfd_kinetics}` 原来不能断行，溢出版心 31 pt，现在允许在下划线处断行；表 `ai_summary` 在前一段末补了引用。质检 0 FAIL、0 WARN。
