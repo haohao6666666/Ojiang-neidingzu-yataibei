@@ -102,3 +102,23 @@
   - 删除 9.1 节与结论重复的 "Practical soft sensor" 一条。
   - 图 14 限定放在页顶，避免半句话夹在表和图之间。
 - 已合并王壹的附录提交（62584a5，附录开启）：正文和参考文献为 Page 1–25，附录从 Page 26 开始，目录仍是一页。
+
+## 第十四轮修改（摘要精修 + 正文排版瑕疵）
+
+- 摘要（`sections/summary.tex`）：
+  - 改为 6 段结构：问题与框架 → 预处理过渡段（"Before modeling, data diagnosis resolves three anomalies…"）→ For Task 1/2/3（难点 → 模型 → 定量结果 → 意义）→ 稳健性与工程价值收尾段（"Sensitivity analyses confirm…"）。
+  - 共 525 词，we/our 出现 0 次；加粗只用于模型名和关键数字；Keywords 改为 Title Case。
+  - τ(Q) 改为 5 + 127.1/Q，并锁定在同一行，不跨行。
+  - 摘要页单独使用 `\raggedbottom`，Keywords 下方留白 1.15 cm。
+  - 类文件里的标题改为 "2026 APMCM Summary Sheet"。
+  - Task 3 段写明延时对齐的作用，用的是表 9 中对应的两个值：对齐后合并训练为 0.663，未对齐为 0.327。0.658 是软门控 DSS 的值，不是与 0.327 对比的同一个模型。
+- 正文：
+  - `\assume` 宏禁止在一条假设内部分页。
+  - 算法 1 限定放在页顶；7.3.1 节三条结论和 regime 三条要点都不再被表格打断。
+  - "Recommendations…" 与列表之间加入 `\nopagebreak`，并设 `beginpenalty=10000`。
+  - 图 1 的图源移到图注；正文 Heat 3 算例改为 127.1/4.8。
+  - 表 1 描述列首字母大写。
+  - 表 11 的气体名改为 multirow，并新增 Mean 列（与表 9 同源）。
+  - 精炼 Task 1、Task 2 节末的过渡句，删除 7.3 节末 "In summary" 段。
+  - 结论改为两段总括 + 三条建议。
+- 页数：正文和参考文献为 Page 1–25，第 25 页底部留白 4.89 cm；附录从 Page 26 开始；`\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}` 已在 `\ifpaperappendix` 块中；目录为一页。

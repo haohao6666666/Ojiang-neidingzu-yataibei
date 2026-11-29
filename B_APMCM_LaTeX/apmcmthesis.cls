@@ -341,7 +341,7 @@ canceled qualification awards.)
 %% 定义摘要环境
 \def\abstract{%
     \if@twocolumn
-      \begin{center}  2026 APMCM summary sheet \end{center}%
+      \begin{center}  2026 APMCM Summary Sheet \end{center}%
     \else
 	\newpage
 \begin{center}
@@ -354,7 +354,7 @@ Problem Chosen:& \tzmcm@tokens@tihao\\
 \end{tabularx}
 \end{center}
 \noindent\rule{\textwidth}{2pt}
-    \begin{center}  2026 APMCM summary sheet \end{center}%
+    \begin{center}  2026 APMCM Summary Sheet \end{center}%
     \fi}
 \def\endabstract{\vspace{0.6em}\par\if@twocolumn\endquotation\else\fi
     \normalsize\rm}

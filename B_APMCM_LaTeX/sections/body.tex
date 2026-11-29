@@ -2,7 +2,7 @@
 
 \subsection{Background}\label{sec:1.1}
 
-Basic oxygen steelmaking turns hot metal into steel by blowing high-purity oxygen through a lance at supersonic speed. Silicon, manganese, phosphorus and carbon are oxidized in turn, and the carbon leaves the bath as CO and CO$_2$, the main components of the converter off-gas. Ending the blow at the right moment, when the carbon content and the temperature of the steel reach their targets together, is the central task of converter operation \cite{ref:11}. Operators follow the progress of decarburization through two sensors:
+Basic oxygen steelmaking turns hot metal into steel by blowing high-purity oxygen through a lance at supersonic speed into a converter charged with molten iron (Figure~\ref{fig:1}a). Silicon, manganese, phosphorus and carbon are oxidized in turn, and the carbon leaves the bath as CO and CO$_2$, the main components of the converter off-gas. Ending the blow at the right moment, when the carbon content and the temperature of the steel reach their targets together, is the central task of converter operation \cite{ref:11}. Operators follow the progress of decarburization through two sensors:
 \begin{itemize}
 \item a \textbf{spectrometer} at the converter mouth, which records the flame radiation every 0.5~s;
 \item a \textbf{Raman analyzer} at the flue-gas bend, which records the CO and CO$_2$ contents at the same rate.
@@ -10,12 +10,12 @@ Basic oxygen steelmaking turns hot metal into steel by blowing high-purity oxyge
 
 However, these two sensors see the same reactions at different times. Flame radiation responds to the bath immediately, whereas the gas must first travel through the hood and the duct (Figure~\ref{fig:1}b). A decision based on the analyzer therefore refers to a bath state that is already about half a minute old. Moreover, the sampling probe wears quickly in the hot, dusty duct, so frequent sampling is costly.
 
-Earlier studies have analyzed large converter flame-spectrum data sets with the Hilbert--Huang transform \cite{ref:12} and designed soft sensors for processes with variable time delay \cite{ref:13}. Combining the two ideas points to a soft sensor that reads the off-gas state from the flame: it would deliver the signal earlier and call on the probe only occasionally. For orientation, Figure~\ref{fig:1}a shows a converter shop during hot-metal charging (DDEKK, Wikimedia Commons, CC0).
+Earlier studies have analyzed large converter flame-spectrum data sets with the Hilbert--Huang transform \cite{ref:12} and designed soft sensors for processes with variable time delay \cite{ref:13}. Combining the two ideas points to a soft sensor that reads the off-gas state from the flame: it would deliver the signal earlier and call on the probe only occasionally.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.94\linewidth]{figures/fig01_dual_modal_schematic.pdf}
-\caption{Dual-modal sensing at the basic oxygen converter}\label{fig:1}
+\caption{Basic oxygen converter: (a) hot-metal charging (photo: Wikimedia Commons, CC0); (b) dual-modal sensing}\label{fig:1}
 \end{figure}
 
 \subsection{Restatement of the Problem}\label{sec:1.2}
@@ -71,21 +71,21 @@ Table~\ref{tab:1} lists the main symbols; we define symbols used only locally wh
 \toprule
 \textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
 \midrule
-$k$ & heat index, $k = 1,\dots,10$ & -- \\
-$I(t,\lambda)$ & flame intensity at time $t$ and wavelength $\lambda$ & counts \\
-$\bm{X}$ & log-intensity matrix (time $\times$ wavelength) & -- \\
-$\bm{L},\ \bm{S}$ & low-rank and sparse parts of $\bm{X}$ & -- \\
-$r$ & rank of $\bm{L}$ & -- \\
-$V(t),\ Q(t)$ & cumulative oxygen consumption and lance oxygen flow & m$^3$, m$^3$/s \\
-$p(t)$ & blowing progress, $V(t)$ relative to total oxygen $V_{\mathrm{end}}$ & -- \\
+$k$ & Heat index, $k = 1,\dots,10$ & -- \\
+$I(t,\lambda)$ & Flame intensity at time $t$ and wavelength $\lambda$ & counts \\
+$\bm{X}$ & Log-intensity matrix (time $\times$ wavelength) & -- \\
+$\bm{L},\ \bm{S}$ & Low-rank and sparse parts of $\bm{X}$ & -- \\
+$r$ & Rank of $\bm{L}$ & -- \\
+$V(t),\ Q(t)$ & Cumulative oxygen consumption and lance oxygen flow & m$^3$, m$^3$/s \\
+$p(t)$ & Blowing progress, $V(t)$ relative to total oxygen $V_{\mathrm{end}}$ & -- \\
 $y_{\mathrm{CO}}(t),\ y_{\mathrm{CO_2}}(t)$ & CO and CO$_2$ readings of the analyzer & vol.\% \\
-$E_{\mathrm{CO}}(t),\ E_{\mathrm{CO_2}}(t)$ & time integrals of the gas readings & vol.\%$\cdot$s \\
-$\Delta V_{\mathrm{pipe}}$ & equivalent duct volume in oxygen units & m$^3$ \\
-$T_{\mathrm{mix}}$ & mixing time constant & s \\
-$\tau(Q)$ & flue-gas delay at lance flow $Q$ & s \\
-$t_{\mathrm{arr}}(t)$ & arrival time at the analyzer of gas generated at $t$ & s \\
-$\hat{y}(t)$ & real-time prediction of the delay-aligned reading & vol.\% \\
-$N_{\mathrm{p}}$ & probe sampling interval & s \\
+$E_{\mathrm{CO}}(t),\ E_{\mathrm{CO_2}}(t)$ & Time integrals of the gas readings & vol.\%$\cdot$s \\
+$\Delta V_{\mathrm{pipe}}$ & Equivalent duct volume in oxygen units & m$^3$ \\
+$T_{\mathrm{mix}}$ & Mixing time constant & s \\
+$\tau(Q)$ & Flue-gas delay at lance flow $Q$ & s \\
+$t_{\mathrm{arr}}(t)$ & Arrival time at the analyzer of gas generated at $t$ & s \\
+$\hat{y}(t)$ & Real-time prediction of the delay-aligned reading & vol.\% \\
+$N_{\mathrm{p}}$ & Probe sampling interval & s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -358,7 +358,7 @@ The ten continuous surfaces share one pattern (Figure~\ref{fig:9}). First, a dar
 \caption{Continuous 3D spectral surfaces of the ten heats}\label{fig:9}
 \end{figure}
 
-These results complete Task 1 and prepare the two tasks that follow. For Task 2, the rise and decline of the surfaces supply an optical check on the gas stages. For Task 3, the low-rank scores become compact spectral features, and the two emission lines isolated by the sparse part reappear in Section~\ref{sec:7.3.3} as the wavelengths that carry most off-gas information.
+Beyond Task 1, the rise and decline of the surfaces offer an optical check on the gas stages of Task 2, and the two emission lines isolated by the sparse part reappear in Section~\ref{sec:7.3.3} as the wavelengths that carry most off-gas information.
 
 \section{Task 2: Oxygen--Gas Relation and Variable Delay}\label{sec:6}
 
@@ -517,7 +517,7 @@ $\tau$ (s) & 59.1 & 47.4 & 36.8 & \textbf{30.4} & 26.2 & 23.2 \\
 \end{tabularx}
 \end{table}
 
-In practice, Eq.~(\ref{eq:6}) is simple enough to apply on the shop floor. In the main blow of Heat~3, for example, the lance flow of about 4.8~m$^3$/s (Figure~\ref{fig:10}a) gives $\tau = 5 + \tfrac{127.1}{4.8} \approx 31.5$~s, of which 26.5~s is transport and 5~s is mixing. More generally, the delay roughly halves from ignition (59~s at 2.35~m$^3$/s) to the main blow (30~s at 5~m$^3$/s). Doubling the flow from 3 to 6~m$^3$/s shortens the delay by 21~s, and fitting the 6B and 6C groups separately changes the transport time by at most 0.2~s.
+In practice, Eq.~(\ref{eq:6}) is simple enough to apply on the shop floor. In the main blow of Heat~3, for example, the lance flow of about 4.8~m$^3$/s (Figure~\ref{fig:10}a) gives $\tau = 5 + 127.1/4.8 \approx 31.5$~s, of which 26.5~s is transport and 5~s is mixing. More generally, the delay roughly halves from ignition (59~s at 2.35~m$^3$/s) to the main blow (30~s at 5~m$^3$/s). Doubling the flow from 3 to 6~m$^3$/s shortens the delay by 21~s, and fitting the 6B and 6C groups separately changes the transport time by at most 0.2~s.
 
 \begin{figure}[!htbp]
 \centering
@@ -563,7 +563,7 @@ Constant delay maximizing spectral predictability & full blow & 31 \\
 \end{tabularx}
 \end{table}
 
-Task 2 therefore hands two results to the real-time predictor. The stage breakpoints explain why the blowing progress $p(t)$ is an informative feature. The delay law of Eq.~(\ref{eq:6}) fixes the target that the flame must anticipate, about 59~s ahead at ignition and about 30~s ahead in the main blow.
+Both results carry over to Task 3: the stage breakpoints make the blowing progress $p(t)$ an informative feature, and the delay law of Eq.~(\ref{eq:6}) fixes how far ahead the flame must look, about 59~s at ignition and about 30~s in the main blow.
 
 \section{Task 3: Real-Time Off-Gas Prediction}\label{sec:7}
 
@@ -661,7 +661,7 @@ Split conformal prediction \cite{ref:9} scales the inner-loop residuals by a loc
 \end{equation}
 where $\hat{q}_{0.90}$ is the empirical 90\% quantile of the normalized inner-loop absolute residuals. Algorithm~\ref{alg:dss} summarizes how the five steps run online.
 
-\begin{algorithm}[!htbp]
+\begin{algorithm}[!t]
 \caption{Online DSS prediction for one heat}\label{alg:dss}
 \small
 \begin{algorithmic}[1]
@@ -713,7 +713,7 @@ Lagged analyzer reading, continuous (0\%) & 0.916 & 4.87 & 0.538 & 2.86 \\
 \begin{itemize}
 \item \textbf{Delay alignment is essential.} Without it, spectra plus process features predict the delay-aligned CO$_2$ at a mean $R^2$ of only 0.33; aligning the targets raises it to 0.66.
 \item \textbf{Combining heats beats grouping them.} Pooling and soft gating reach comparable accuracy (CO: 0.881 versus 0.873), whereas hard grouping degrades it, because each group keeps only three to five training heats.
-\item \textbf{Soft gating is the preferred base.} It closely matches pooling on all ten heats while providing an explicit heat-combination mechanism and a unified base for the Smith correction, so it serves as our zero-probe DSS.
+\item \textbf{Soft gating is the preferred base.} It matches pooling, adds an explicit heat-combination mechanism and supports the Smith correction, so it is our zero-probe DSS.
 \end{itemize}
 
 The process features alone already explain much of the CO variation, because the blowing progress determines the stage. Nevertheless, the spectra add information within each stage, as Table~\ref{tab:regime} shows by splitting the error into three operating regimes:
@@ -748,17 +748,17 @@ The zero-probe DSS tracks ignition, decarburization ramp-up and the end-of-blow 
 \centering\small
 \caption{Leave-one-heat-out $R^2$ of each heat}\label{tab:perheat}
 \renewcommand{\arraystretch}{1.06}\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}l l Z Z Z Z Z Z Z Z Z Z@{}}
+\begin{tabularx}{\linewidth}{@{}l l Z Z Z Z Z Z Z Z Z Z c@{}}
 \toprule
-\textbf{Gas} & \textbf{Model} & \textbf{H1} & \textbf{H2} & \textbf{H3} & \textbf{H4} & \textbf{H5} & \textbf{H6} & \textbf{H7} & \textbf{H8} & \textbf{H9} & \textbf{H10} \\
+\textbf{Gas} & \textbf{Model} & \textbf{H1} & \textbf{H2} & \textbf{H3} & \textbf{H4} & \textbf{H5} & \textbf{H6} & \textbf{H7} & \textbf{H8} & \textbf{H9} & \textbf{H10} & \textbf{Mean} \\
 \midrule
-CO & zero probe & 0.67 & 0.78 & 0.81 & 0.94 & 0.90 & 0.96 & 0.86 & 0.96 & 0.97 & 0.89 \\
- & Smith, 120 s & 0.74 & 0.90 & 0.92 & 0.95 & 0.92 & 0.95 & 0.87 & 0.97 & 0.96 & 0.92 \\
- & Smith, continuous & 0.90 & 0.96 & 0.97 & 0.98 & 0.95 & 0.97 & 0.86 & 0.98 & 0.98 & 0.95 \\
+\multirow{3}{*}{CO} & Zero probe & 0.67 & 0.78 & 0.81 & 0.94 & 0.90 & 0.96 & 0.86 & 0.96 & 0.97 & 0.89 & \textbf{0.873} \\
+ & Smith, 120 s & 0.74 & 0.90 & 0.92 & 0.95 & 0.92 & 0.95 & 0.87 & 0.97 & 0.96 & 0.92 & \textbf{0.908} \\
+ & Smith, continuous & 0.90 & 0.96 & 0.97 & 0.98 & 0.95 & 0.97 & 0.86 & 0.98 & 0.98 & 0.95 & \textbf{0.949} \\
 \midrule
-CO$_2$ & zero probe & 0.39 & 0.76 & 0.81 & 0.69 & 0.33 & 0.81 & 0.70 & 0.87 & 0.50 & 0.73 \\
- & Smith, 120 s & 0.37 & 0.75 & 0.78 & 0.72 & 0.26 & 0.84 & 0.77 & 0.90 & 0.84 & 0.73 \\
- & Smith, continuous & 0.73 & 0.92 & 0.91 & 0.92 & 0.50 & 0.84 & 0.79 & 0.87 & 0.91 & 0.79 \\
+\multirow{3}{*}{CO$_2$} & Zero probe & 0.39 & 0.76 & 0.81 & 0.69 & 0.33 & 0.81 & 0.70 & 0.87 & 0.50 & 0.73 & \textbf{0.658} \\
+ & Smith, 120 s & 0.37 & 0.75 & 0.78 & 0.72 & 0.26 & 0.84 & 0.77 & 0.90 & 0.84 & 0.73 & \textbf{0.695} \\
+ & Smith, continuous & 0.73 & 0.92 & 0.91 & 0.92 & 0.50 & 0.84 & 0.79 & 0.87 & 0.91 & 0.79 & \textbf{0.819} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -790,7 +790,6 @@ With the DSS, the probe becomes an occasional calibrator. As the probe interval 
 
 Figure~\ref{fig:15} completes the picture. Panel~(a) maps the poor single-heat transfer that motivated model combination in Section~\ref{sec:7.2}, and panel~(c) uses a partial least squares analysis to show where the spectral information lies. The highest-importance wavelengths lie at 765--770~nm and 590~nm, the potassium and sodium lines isolated in Task 1, followed by the 730--825~nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
 
-In summary, the four requirements listed at the start of this section are met. Delay alignment raises the CO$_2$ $R^2$ from 0.33 to 0.66, soft gating combines ten heats without losing accuracy, and the causal design keeps every prediction about 30~s ahead of the analyzer.
 
 \section{Sensitivity Analysis}\label{sec:8}
 
@@ -854,16 +853,12 @@ The framework should transfer to other converters with little effort. Equation~(
 
 \section{Conclusions}\label{sec:10}
 
-We develop a delay-aware framework that fuses real-time flame spectra with delayed flue-gas readings in converter steelmaking. Data diagnosis comes first: it adopts the corrected Attachment~1, establishes the time step of Heat~5, removes the oxygen-counter beat and identifies the gas readings as volume fractions.
+We develop a \emph{diagnose--model--predict} framework that fuses real-time flame spectra with delayed flue-gas readings. Data diagnosis first fixes the time axis, the lance flow and the meaning of the gas readings. On this basis, the RLR model separates three physical spectral components from sparse outliers, detecting injected spikes with an $F_1$ score of 0.89 and reconstructing held-out pixels within 2.0\%. Next, four blowing stages emerge at 23\%, 43\% and 90\% of total oxygen, and the PFD model condenses the variable delay into one duct volume of 127.1~m$^3$, so the delay drops from 47.4~s at 3~m$^3$/s to 30.4~s at 5~m$^3$/s. Finally, the DSS predicts delay-aligned CO and CO$_2$ at mean $R^2$ values of 0.873 and 0.658 without probe readings, and 0.908 and 0.695 with one reading every 120~s.
 
-\textbf{Task 1.} The Rank-Constrained Robust Low-Rank model decomposes each log spectrum into three physical components and sparse outliers. It detects injected spikes with an $F_1$ score of 0.89, reconstructs held-out pixels within a 2.0\% relative error and generates continuous spectral surfaces for all ten heats.
+Three properties make the framework ready for plant use. First, it generalizes across heats: every model is validated leave-one-heat-out, and causal similarity weighting combines ten heats with accuracy comparable to pooling. Second, it remains physically interpretable: the leading components track flame brightness and color, the stages follow bath chemistry, and the potassium and sodium lines carry both the sparse outliers and the off-gas information. Third, it is economical: flame spectra report the off-gas state roughly 30~s earlier and save 99.6\% of the probe readings, while the conformal interval flags heats outside the training experience, such as Heats~1 and~3.
 
-\textbf{Task 2.} The reconstructed process signals reveal four blowing stages with breakpoints at 23\%, 43\% and 90\% of total oxygen. The Plug-Flow Delay model calibrates a duct volume of 127.1~m$^3$, so the delay drops from 47.4~s at 3~m$^3$/s to 30.4~s at 5~m$^3$/s. Two independent checks confirm that the delay decreases with flow.
-
-\textbf{Task 3.} The Dual-Modal Soft Sensor combines heat-level models through causal similarity weighting. Without probe readings, it predicts delay-aligned CO and CO$_2$ at mean $R^2$ values of 0.873 and 0.658 across all ten heats; one probe reading every 120~s raises them to 0.908 and 0.695. Flame spectra can thus replace most probe readings while delivering off-gas information roughly 30~s earlier. The remaining errors concentrate in the fastest flow changes and in Heats~1 and~3, whose CO readings exceed those of the other heats.
-
-\textbf{Recommendations for plant operation.} The results translate into three concrete steps:
-\begin{enumerate}[label=(\arabic*)]
+\textbf{Recommendations for plant operation.} The results translate into three concrete steps:\par\nopagebreak
+\begin{enumerate}[label=(\arabic*),beginpenalty=10000]
 \item \textbf{Sample the probe every 60--120~s.} This keeps the CO $R^2$ at 0.908--0.920 while saving over 99\% of the readings; the Smith correction removes the slow bias of a flame-only model.
 \item \textbf{Read the delay from Eq.~(\ref{eq:6}) instead of a fixed lag.} The delay falls from about 59~s at ignition to 30~s in the main blow; recalibrate the duct volume whenever the hood or duct changes.
 \item \textbf{Treat repeated misses of the prediction interval as a warning.} When probe readings keep falling outside the 90\% interval, the heat lies outside the training experience, as Heats~1 and~3 do, and the probe should be sampled at once.

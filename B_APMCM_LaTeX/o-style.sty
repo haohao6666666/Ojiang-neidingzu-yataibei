@@ -144,9 +144,11 @@
 % Assumptions with justifications (9/10 O-award papers use this exact pattern)
 % \begin{assumptions} \assume{statement}{justification} ... \end{assumptions}
 \newcounter{ostyleassump}
-\newenvironment{assumptions}{\setcounter{ostyleassump}{0}\begin{itemize}[leftmargin=1.2em,itemsep=3pt]}{\end{itemize}}
+% Page breaks are allowed only between assumptions, never inside one (statement + justification).
+\newenvironment{assumptions}{\setcounter{ostyleassump}{0}\begin{itemize}[leftmargin=1.2em,itemsep=3pt]%
+  \interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 }{\end{itemize}}
 \newcommand{\assume}[2]{\refstepcounter{ostyleassump}%
-  \item \textbf{Assumption \theostyleassump:} #1\par
+  \item \textbf{Assumption \theostyleassump:} #1\par\nopagebreak
         \noindent\hspace*{0pt}\textit{Justification:} #2}
 
 %% ---------------------------------------------------------------- boxes
