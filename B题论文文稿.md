@@ -736,9 +736,9 @@ The conformal intervals of Eq. (24) perform as designed. Without probe readings
 
 ### Reducing Probe Usage
 
-With the DSS, the probe changes from a continuous sensor into an occasional calibrator. Accuracy degrades only slowly as the probe interval grows (Figure 15b):
+With the DSS, the probe becomes an occasional calibrator. As the probe interval grows, the DSS degrades only slowly, whereas the held lagged reading collapses (Figure 15b):
 
-- with one reading every 120 s, the corrected predictions reach a CO $`R^2`$ of 0.908 and a CO$`_2`$ $`R^2`$ of 0.695, whereas holding the last lagged reading yields only 0.593 and $`-`$<!-- -->1.04;
+- with one reading every 120 s, the corrected predictions reach a CO $`R^2`$ of 0.908 and a CO$`_2`$ $`R^2`$ of 0.695, whereas holding the last lagged reading yields only 0.593 for CO and $`-`$<!-- -->1.04 for CO$`_2`$, worse than predicting the heat mean;
 
 - sampling every 60 s saves 99.2% of the readings and keeps the CO $`R^2`$ at 0.920, and sampling every 30 s saves 98.3% and reaches 0.934;
 

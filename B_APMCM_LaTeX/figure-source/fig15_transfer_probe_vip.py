@@ -58,14 +58,14 @@ for col, key, mk in ((CO, "CO_Mean_R2", "o"), (CO2, "CO2_Mean_R2", "s")):
     b.plot(x, ours, mk + "-", color=col, lw=1.6, ms=4, mec="white", mew=0.5)
     b.plot(x, lag, mk + "--", color=col, lw=0.9, ms=3.4, mfc="white", mec=col, alpha=0.85)
 co2_lag120 = summ.loc[naive[1], "CO2_Mean_R2"]
-axis_floor = -0.25
-offscale_label = f"−{abs(co2_lag120):.2f} (off-scale)"
-b.text(1, axis_floor + 0.03, offscale_label.replace(" (", "\n("), fontsize=6.3, color=CO2, va="bottom", ha="center", linespacing=1.0)
+# full range so that every value, including the lagged CO2 reading at 120 s, is drawn on the axis
+b.axhline(0, color=GREY, lw=0.8, ls=":", zorder=1)
 co120, lag120 = summ.loc[modes[1], "CO_Mean_R2"], summ.loc[naive[1], "CO_Mean_R2"]
-b.text(1, co120 + 0.05, f"{co120:.3f}", fontsize=7, color=CO, weight="bold", ha="center", va="bottom")
-b.set_yticks([axis_floor, 0, 0.25, 0.5, 0.75, 1.0])
+b.text(1, co120 + 0.06, f"{co120:.3f}", fontsize=7, color=CO, weight="bold", ha="center", va="bottom")
+b.text(1.13, co2_lag120, f"$-${abs(co2_lag120):.2f}", fontsize=7, color=CO2, ha="left", va="center")
+b.set_yticks([-1.0, -0.5, 0, 0.5, 1.0])
 b.set_xticks(x, ["None", "120", "60", "30", "15", "Cont."], fontsize=7.2)
-b.set(ylim=(axis_floor, 1.42), ylabel=r"Mean LOHO R²", xlim=(-0.35, 5.35))
+b.set(ylim=(-1.2, 1.12), ylabel=r"Mean LOHO R²", xlim=(-0.35, 5.35))
 b.set_xlabel("Probe interval (s)")
 ms.panel_label(b, "(b)", loc="below")
 b.plot([], [], "-", color="#444444", lw=1.6, label="DSS + Smith correction")
@@ -75,9 +75,7 @@ gas_keys = [
     Line2D([], [], color=CO, marker="o", markersize=3.5, label="CO"),
     Line2D([], [], color=CO2, marker="s", markersize=3.5, label=r"CO$_2$"),
 ]
-offscale_key = Line2D([], [], marker=r"$\downarrow$", linestyle="none", markersize=7,
-                      color=CO2, label=offscale_label)
-b.legend(handles=[*method_keys, *gas_keys], loc="upper center",
+b.legend(handles=[*method_keys, *gas_keys], loc="lower right",
          ncol=2, fontsize=6.3, handlelength=1.5, columnspacing=0.8, labelspacing=0.25, borderpad=0.3)
 
 # (c) PLS VIP by wavelength
