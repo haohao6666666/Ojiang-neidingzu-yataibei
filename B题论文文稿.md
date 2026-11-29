@@ -323,7 +323,7 @@ where $`P_{\mathrm{rec}}`$ is the precision (share of flagged items that are tru
 
 **Table 3: Detection of injected outliers in Heats 3 and 8**
 
-| **Detector** | **Spike detection Precision** | **Spike detection Recall** | **Spike detection $F_1$** | **Frame $F_1$** | **Error on corrupted pixels** |
+| **Detector** | **Spike detection Precision** | **Spike detection Recall** | **Spike detection $F_1$** | **Frame $F_1$** | **Log RMSE on corrupted pixels** |
 | --- | --- | --- | --- | --- | --- |
 | No outlier removal | – | – | – | – | 0.068 |
 | Hampel filter | 0.255 | 0.190 | 0.218 | 0.000 | 0.073 |
@@ -607,7 +607,7 @@ where the linear term $`\hat{\boldsymbol{\theta}}^{\top}\boldsymbol{x}_{\mathrm{
 
 **▸ Step 2: Model combination**
 
-Models trained on a single heat do not transfer: across all off-diagonal pairs, the median $`R^2`$ is $`-`$<!-- -->0.02 and 52% of the pairs are negative (Figure 15a). Instead of selecting one heat, we combine all training heats. Three schemes meet the combination requirement:
+Models trained on a single heat do not transfer: across all off-diagonal pairs, the median $`R^2`$ is $`-`$<!-- -->0.02 and 52% of the pairs are negative. Instead of selecting one heat, we combine all training heats. Three schemes meet the combination requirement:
 
 - **pooling** all training heats;
 
@@ -673,7 +673,7 @@ where $`\hat{q}_{0.90}`$ is the empirical 90% quantile of the normalized inner-l
 
 Table 9 compares the model variants under LOHO by the mean $`R^2`$ of Eq. (22) and the RMSE; higher $`R^2`$ and lower RMSE are better. Three conclusions emerge from the ablation.
 
-**Table 9: Leave-one-heat-out performance (mean over ten heats)**
+**Table 9: Leave-one-heat-out performance (mean over ten heats; RMSE in vol.%)**
 
 | **Model** | **CO $R^2$** | **CO RMSE** | **CO$_2$ $R^2$** | **CO$_2$ RMSE** |
 | --- | --- | --- | --- | --- |
@@ -705,7 +705,7 @@ The process features alone already explain much of the CO variation, because the
 
 **Table 10: RMSE of the process-only model and the DSS in three operating regimes**
 
-| **Regime** | **CO RMSE Process only** | **CO RMSE DSS** | **CO$_2$ RMSE Process only** | **CO$_2$ RMSE DSS** |
+| **Regime** | **CO RMSE (vol.%) Process only** | **CO RMSE (vol.%) DSS** | **CO$_2$ RMSE (vol.%) Process only** | **CO$_2$ RMSE (vol.%) DSS** |
 | --- | --- | --- | --- | --- |
 | Stage breakpoints ($\pm$30 s) | 8.02 | **7.55** | **2.90** | 3.03 |
 | Steady stages | 5.75 | **5.47** | 2.21 | **2.06** |
@@ -748,7 +748,7 @@ With the DSS, the probe changes from a continuous sensor into an occasional cali
 
 *Figure 15: Cross-heat transfer, probe-saving trade-off and wavelength importance*
 
-A partial least squares analysis explains where the spectral information lies (Figure 15c). The highest-importance wavelengths lie at 765–770 nm and 590 nm, the potassium and sodium lines isolated in Task 1, followed by the 730–825 nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
+Figure 15 completes the picture. Panel (a) maps the poor single-heat transfer that motivated model combination in Section 7.2, and panel (c) uses a partial least squares analysis to show where the spectral information lies. The highest-importance wavelengths lie at 765–770 nm and 590 nm, the potassium and sodium lines isolated in Task 1, followed by the 730–825 nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
 
 The four requirements listed at the start of this section are thus met. Delay alignment raises the CO$`_2`$ $`R^2`$ from 0.33 to 0.66, soft gating combines ten heats without losing accuracy, and the causal design keeps every prediction about 30 s ahead of the analyzer.
 

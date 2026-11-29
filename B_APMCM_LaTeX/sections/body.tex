@@ -291,7 +291,8 @@ where $P_{\mathrm{rec}}$ is the precision (share of flagged items that are true 
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\linewidth}{@{}l Z Z Z Z c@{}}
 \toprule
- & \multicolumn{3}{c}{\textbf{Spike detection}} & \textbf{Frame} & \textbf{Error on} \\
+ & \multicolumn{3}{c}{\textbf{Spike detection}} & \textbf{Frame} & \textbf{Log RMSE on} \\
+\cmidrule(lr){2-4}
 \textbf{Detector} & \textbf{Precision} & \textbf{Recall} & \textbf{$F_1$} & \textbf{$F_1$} & \textbf{corrupted pixels} \\
 \midrule
 No outlier removal & -- & -- & -- & -- & 0.068 \\
@@ -590,7 +591,7 @@ Pure tree ensembles cannot extrapolate beyond the training range. This matters f
 where the linear term $\hat{\bm{\theta}}^{\top}\bm{x}_{\mathrm{lin}}$ captures global trends and $f_{\mathrm{GBDT}}$ fits the remaining nonlinear structure.
 
 \stephead{Step 2: Model combination}
-Models trained on a single heat do not transfer: across all off-diagonal pairs, the median $R^2$ is $-$0.02 and 52\% of the pairs are negative (Figure~\ref{fig:15}a). Instead of selecting one heat, we combine all training heats. Three schemes meet the combination requirement:
+Models trained on a single heat do not transfer: across all off-diagonal pairs, the median $R^2$ is $-$0.02 and 52\% of the pairs are negative. Instead of selecting one heat, we combine all training heats. Three schemes meet the combination requirement:
 \begin{itemize}
 \item \textbf{pooling} all training heats;
 \item \textbf{hard grouping} by converter or by cluster;
@@ -649,11 +650,12 @@ Table~\ref{tab:8} compares the model variants under LOHO by the mean $R^2$ of Eq
 
 \begin{table}[!htbp]
 \centering\small
-\caption{Leave-one-heat-out performance (mean over ten heats)}\label{tab:8}
+\caption{Leave-one-heat-out performance (mean over ten heats; RMSE in vol.\%)}\label{tab:8}
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\linewidth}{@{}l Z Z Z Z@{}}
 \toprule
  & \multicolumn{2}{c}{\textbf{CO}} & \multicolumn{2}{c}{\textbf{CO$_2$}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
 \textbf{Model} & \textbf{$R^2$} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{RMSE} \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{Without probe readings}} \\
@@ -691,7 +693,8 @@ The process features alone already explain much of the CO variation, because the
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\linewidth}{@{}l Z Z Z Z@{}}
 \toprule
- & \multicolumn{2}{c}{\textbf{CO RMSE}} & \multicolumn{2}{c}{\textbf{CO$_2$ RMSE}} \\
+ & \multicolumn{2}{c}{\textbf{CO RMSE (vol.\%)}} & \multicolumn{2}{c}{\textbf{CO$_2$ RMSE (vol.\%)}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
 \textbf{Regime} & \textbf{Process only} & \textbf{DSS} & \textbf{Process only} & \textbf{DSS} \\
 \midrule
 Stage breakpoints ($\pm$30 s) & 8.02 & \textbf{7.55} & \textbf{2.90} & 3.03 \\
@@ -749,7 +752,7 @@ With the DSS, the probe changes from a continuous sensor into an occasional cali
 \caption{Cross-heat transfer, probe-saving trade-off and wavelength importance}\label{fig:15}
 \end{figure}
 
-A partial least squares analysis explains where the spectral information lies (Figure~\ref{fig:15}c). The highest-importance wavelengths lie at 765--770~nm and 590~nm, the potassium and sodium lines isolated in Task 1, followed by the 730--825~nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
+Figure~\ref{fig:15} completes the picture. Panel~(a) maps the poor single-heat transfer that motivated model combination in Section~\ref{sec:7.2}, and panel~(c) uses a partial least squares analysis to show where the spectral information lies. The highest-importance wavelengths lie at 765--770~nm and 590~nm, the potassium and sodium lines isolated in Task 1, followed by the 730--825~nm continuum. The same atomic emission lines thus separate sparse outliers in Task 1 and carry off-gas information in Task 3.
 
 The four requirements listed at the start of this section are thus met. Delay alignment raises the CO$_2$ $R^2$ from 0.33 to 0.66, soft gating combines ten heats without losing accuracy, and the causal design keeps every prediction about 30~s ahead of the analyzer.
 

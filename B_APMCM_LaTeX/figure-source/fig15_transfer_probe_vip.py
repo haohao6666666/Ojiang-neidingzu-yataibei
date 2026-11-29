@@ -39,6 +39,9 @@ cb.outline.set_visible(False)
 cb.ax.tick_params(labelsize=6.5, length=2)
 cax.set_title("R²", fontsize=7, pad=3, color="#1F2A78")
 cax.grid(False)
+med = np.median(mat[off])
+a.text(0.5, 1.015, f"median $R^2$ = $-${abs(med):.2f}" if med < 0 else f"median $R^2$ = {med:.2f}", transform=a.transAxes,
+       ha="center", va="bottom", fontsize=6.6, color="#1F2A78")
 ms.panel_label(a, "(a)", loc="below")
 
 # (b) accuracy versus probe interval
