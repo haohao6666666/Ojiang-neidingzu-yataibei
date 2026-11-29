@@ -156,3 +156,17 @@
   - "introduces a finite chemical lag"、"consolidates"、"sets the required prediction lead time"、"Figures 15a and 15c quantify …"、"These limitations point directly to three extensions"、"with minimal recalibration"。
 - 平行结构：第 4 节列表 "Both tasks" 首字母大写；正文 27 处三项及以上并列补齐牛津逗号。
 - 核验：XeLaTeX 编译 3 遍；摘要和目录各一页；正文和参考文献为 Page 1–25（第 25 页留白 4.89 cm）；全文 Page 40 of 40；0 overfull、0 undefined、无 `??`；未出现所列 AI 套话。
+
+## 第十七轮（图表不再打断连贯段落；图 1 图注）
+
+- 原因：图表原来使用 `[!htbp]` 浮动，常被放到下一页页顶，而上一页最后一段还没写完，于是同一段话被图表隔开。涉及图 8、11、12、14、15 和表 6、8、11。
+- 修改：
+  - 这 8 个图表改为 `[H]`，固定在段落之间。
+  - 图 12 移到 6.4.2 节段末；图 14 放在 7.3.2 节首段之后；图 15 放在 "Probe correction…" 段之后。
+  - 逐页核对：正文中所有图表前后都是完整段落。
+- 页数：`[H]` 会多占约 3 行。为此做了以下调整，正文和参考文献仍为 Page 1–25，全文 Page 40 of 40：
+  - 图 14、15 略缩为 0.78 和 0.92。
+  - 参考文献条目间距 0 pt；"References" 标题上方间距略收紧。
+  - 删去 9.3 节与结论重复的最后一句。
+  - 结论首段和建议 (2) 各精简几个词。
+- 图 1 图注改为一行："Basic oxygen converter: (a) hot-metal charging; (b) dual-modal sensing"，去掉了图片来源。
